@@ -1,20 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Radio, X } from "lucide-react";
 
 /** Reproductor flotante de Elite Radio. Empieza cerrado para no tapar el contenido, sobre todo en móvil. */
 export function RadioPlayer() {
   const [abierto, setAbierto] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  // El botón aparece cuando se deja atrás la portada.
+  useEffect(() => {
+    const revisar = () => setVisible(window.scrollY > window.innerHeight * 0.9);
+    revisar();
+    window.addEventListener("scroll", revisar, { passive: true });
+    return () => window.removeEventListener("scroll", revisar);
+  }, []);
 
   if (!abierto) {
+    if (!visible) return null;
     return (
       <button
         onClick={() => setAbierto(true)}
-        className="fixed bottom-4 right-4 z-50 flex h-12 items-center gap-2 rounded-full bg-secondary-500 px-4 text-sm font-medium text-white shadow-medium transition-colors hover:bg-secondary-900"
+        className="fixed bottom-4 right-4 z-50 flex h-12 animate-in items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-800 shadow-medium transition-colors hover:bg-neutral-50"
         aria-label="Abrir Elite Radio"
       >
-        <Radio size={20} aria-hidden="true" />
+        <Radio size={20} className="text-primary-500" aria-hidden="true" />
         Elite Radio
       </button>
     );

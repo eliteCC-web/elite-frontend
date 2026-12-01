@@ -35,23 +35,21 @@ export function RedesSociales({ oscuro = false }: { oscuro?: boolean }) {
 
 export default function Footer() {
   return (
-    <footer className="bg-secondary-500 text-white">
+    <footer className="border-t border-neutral-200 bg-neutral-50 text-neutral-800">
       <div className="container-modern py-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <div className="mb-4 flex items-center gap-3">
-              <span className="flex items-center rounded-lg bg-white px-3 py-2">
-                <Isotipo size={30} />
-              </span>
+              <Isotipo size={44} />
             </div>
-            <p className="mb-6 max-w-sm text-sm leading-relaxed text-white/75">
-              Tiendas, servicios y eventos en el centro de Cali.
+            <p className="mb-6 max-w-sm text-sm leading-relaxed text-neutral-600">
+              Compras, comida y planes para toda la familia en el corazón de Cali.
             </p>
-            <RedesSociales oscuro />
+            <RedesSociales />
           </div>
 
           <nav className="md:col-span-3" aria-label="Pie de página">
-            <h2 className="t-eyebrow mb-4 !text-white/60">Explora</h2>
+            <h2 className="t-eyebrow mb-4">Explora</h2>
             <ul className="space-y-1">
               <FooterLink href="/tiendas">Tiendas</FooterLink>
               <FooterLink href="/servicios">Servicios</FooterLink>
@@ -62,18 +60,18 @@ export default function Footer() {
           </nav>
 
           <div className="md:col-span-4">
-            <h2 className="t-eyebrow mb-4 !text-white/60">Contacto</h2>
-            <ul className="space-y-3 text-sm text-white/85">
+            <h2 className="t-eyebrow mb-4">Contacto</h2>
+            <ul className="space-y-3 text-sm text-neutral-700">
               <li className="flex items-start gap-3">
-                <MapPin size={20} className="mt-0.5 text-white/60" aria-hidden="true" />
+                <MapPin size={20} className="mt-0.5 text-primary-500" aria-hidden="true" />
                 <span>Calle 14 con Carrera 7, Cali</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone size={20} className="text-white/60" aria-hidden="true" />
+                <Phone size={20} className="text-primary-500" aria-hidden="true" />
                 <a href="tel:+573225283206" className="hover:underline">322 5283206</a>
               </li>
               <li className="flex items-center gap-3">
-                <Mail size={20} className="text-white/60" aria-hidden="true" />
+                <Mail size={20} className="text-primary-500" aria-hidden="true" />
                 <a href="mailto:elitecc.soporte@gmail.com" className="break-all hover:underline">elitecc.soporte@gmail.com</a>
               </li>
             </ul>
@@ -81,12 +79,12 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/15">
-        <div className="container-modern flex flex-col items-start justify-between gap-2 py-5 text-sm text-white/65 sm:flex-row sm:items-center">
+      <div className="border-t border-neutral-200">
+        <div className="container-modern flex flex-col items-start justify-between gap-2 py-5 text-sm text-neutral-500 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Centro Comercial Elite. Todos los derechos reservados.</p>
           <div className="flex gap-5">
-            <Link href="/privacidad" className="flex min-h-[44px] items-center hover:text-white">Privacidad</Link>
-            <Link href="/terminos" className="flex min-h-[44px] items-center hover:text-white">Términos</Link>
+            <Link href="/privacidad" className="flex min-h-[44px] items-center hover:text-neutral-900">Privacidad</Link>
+            <Link href="/terminos" className="flex min-h-[44px] items-center hover:text-neutral-900">Términos</Link>
           </div>
         </div>
       </div>
@@ -97,7 +95,7 @@ export default function Footer() {
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="flex min-h-[40px] items-center text-sm text-white/80 transition-colors hover:text-white">
+      <Link href={href} className="flex min-h-[40px] items-center text-sm text-neutral-700 transition-colors hover:text-primary-600">
         {children}
       </Link>
     </li>

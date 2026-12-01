@@ -61,11 +61,12 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-[100] border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <div className="container-modern flex h-16 items-center justify-between gap-4">
+        <div className="container-modern flex h-16 items-center justify-between gap-4 lg:h-[76px]">
           {/* Marca */}
           <Link href="/" className="flex min-h-[44px] items-center gap-2.5" aria-label="Centro Comercial Elite, ir al inicio">
-            <Isotipo size={34} />
-            <span className="hidden border-l border-neutral-200 pl-2.5 text-xs font-medium leading-tight text-neutral-500 sm:block">
+            <Isotipo size={38} className="lg:hidden" />
+            <Isotipo size={46} className="hidden lg:inline-flex" />
+            <span className="hidden border-l border-neutral-200 pl-3 text-[13px] font-medium leading-tight text-neutral-500 sm:block">
               Centro Comercial<br />Cali
             </span>
           </Link>
@@ -176,7 +177,7 @@ export default function Navbar() {
             className="absolute right-0 top-0 flex h-full w-full max-w-xs animate-in flex-col bg-white shadow-strong"
           >
             <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-4">
-              <Isotipo size={30} />
+              <Isotipo size={34} />
               <button
                 onClick={() => setMenuAbierto(false)}
                 aria-label="Cerrar menú"

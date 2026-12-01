@@ -16,8 +16,8 @@ const COMODIDADES: Comodidad[] = [
   { titulo: "Pet friendly", descripcion: "Puedes venir con tu mascota.", icono: PawPrint, imagen: "elitecc-web//mascotad.png" },
   { titulo: "Zona coworking", descripcion: "WiFi gratuito y espacios para trabajar.", icono: Wifi, imagen: "elitecc-web//internet.png" },
   { titulo: "Restaurantes", descripcion: "Lugares para comer dentro del centro comercial.", icono: UtensilsCrossed, imagen: "elitecc-web//bannr.png" },
-  { titulo: "Parqueadero robotizado", descripcion: "Parqueadero automatizado.", icono: CarFront, imagen: "elitecc-web//PARKING%20(1).png" },
-  { titulo: "Marcas propias", descripcion: "Productos de marcas propias de Elite.", icono: Tag, imagen: "elitecc-web//marcas.png" },
+  { titulo: "Parqueadero robotizado", descripcion: "Parqueadero automatizado.", icono: CarFront, imagen: "marca/banner-parking.jpg" },
+  { titulo: "Marcas propias", descripcion: "Productos de marcas propias de Elite.", icono: Tag, imagen: "marca/banner-marcas.jpg" },
 ];
 
 /** Imagen de marca opcional: el bloque solo existe si el archivo carga (sin huecos ni iconos rotos). */
@@ -36,15 +36,15 @@ function Banner({ src }: { src: string }) {
 /** Comodidades del centro comercial. Mantiene el nombre del archivo por compatibilidad. */
 export function FeaturesCarousel() {
   return (
-    <section className="section" aria-labelledby="titulo-comodidades">
+    <section className="section bg-neutral-50" aria-labelledby="titulo-comodidades">
       <div className="container-modern">
         <div className="mb-8 max-w-lectura">
-          <p className="t-eyebrow mb-2">En Elite</p>
-          <h2 id="titulo-comodidades" className="t-h2">Comodidades</h2>
+          <p className="t-eyebrow mb-2">Comodidades</p>
+          <h2 id="titulo-comodidades" className="t-h2">Todo lo que necesitas, en un solo lugar</h2>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {COMODIDADES.map(({ titulo, descripcion, icono: Icono, imagen }) => (
-            <li key={titulo} className="card flex flex-col hover:shadow-soft">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          {COMODIDADES.map(({ titulo, descripcion, icono: Icono, imagen }, i) => (
+            <li key={titulo} className={`card flex flex-col overflow-hidden hover:shadow-soft ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "sm:col-span-2 lg:col-span-3" : ""}`}>
               <Banner src={getPublicUrl(imagen)} />
               <div className="flex items-start gap-4 p-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary-50 text-secondary-500">

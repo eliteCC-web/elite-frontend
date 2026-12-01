@@ -13,6 +13,9 @@ import EventCard from '@/components/EventCard';
 import ImagenOpcional from '@/components/ui/ImagenOpcional';
 import { FeaturesCarousel } from '@/components/FeaturesCarousel';
 import { VideoSection } from '@/components/VideoSection';
+import { Promociones } from '@/components/Promociones';
+import { GaleriaElite } from '@/components/GaleriaElite';
+import { BandaLocales } from '@/components/BandaLocales';
 import { MapSection } from '@/components/MapSection';
 import { RadioPlayer } from '@/components/RadioPlayer';
 
@@ -72,7 +75,7 @@ export default function HomePage() {
             </p>
             <h1 className="t-display max-w-[14ch] text-balance [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">Centro Comercial Elite</h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
-              Tiendas, servicios y eventos en el centro de Cali.
+              Lo mejor para comprar, comer y pasar el día, en el corazón de Cali.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link href="/tiendas" className="btn btn-lg btn-primary">
@@ -110,6 +113,8 @@ export default function HomePage() {
             ))}
           </ul>
         </nav>
+
+        <Promociones />
 
         {eventos.length > 0 && (
           <section className="section" aria-labelledby="titulo-eventos">
@@ -157,11 +162,16 @@ export default function HomePage() {
           <FeaturesCarousel />
         </div>
 
+        <GaleriaElite />
+
         <VideoSection
           videoSrc={getPublicUrl('elitecc-web//videos/present_paneles_solares%20(1).mp4')}
           posterSrc={getPublicUrl('elitecc-web//hero%20HD.jpg')}
           title="Conoce Elite"
+          description="Un edificio moderno, con paneles solares y todo lo que buscas, en pleno centro de Cali."
         />
+
+        <BandaLocales />
 
         <div id="visitanos" className="scroll-mt-20">
           <MapSection />

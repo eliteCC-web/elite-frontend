@@ -90,7 +90,7 @@ const config: Config = {
         strong: "0 16px 32px -12px rgba(23,23,23,0.22), 0 4px 8px rgba(23,23,23,0.05)",
       },
       maxWidth: {
-        contenido: "72rem", // ancho máximo de contenido
+        contenido: "80rem", // ancho máximo de contenido
         lectura: "42rem", // ancho máximo de texto corrido
       },
       keyframes: {
