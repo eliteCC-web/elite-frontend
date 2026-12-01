@@ -7,21 +7,34 @@ import { Radio, X } from "lucide-react";
 export function RadioPlayer() {
   const [abierto, setAbierto] = useState(false);
   const [visible, setVisible] = useState(false);
+  // Cuánto subir para no tapar la franja final del pie (Privacidad / Términos).
+  const [elevar, setElevar] = useState(0);
 
   // El botón aparece cuando se deja atrás la portada.
   useEffect(() => {
-    const revisar = () => setVisible(window.scrollY > window.innerHeight * 0.9);
+    const revisar = () => {
+      setVisible(window.scrollY > window.innerHeight * 0.9);
+      const pie = document.getElementById("pie-legal");
+      setElevar(pie ? Math.max(0, Math.round(window.innerHeight - pie.getBoundingClientRect().top)) : 0);
+    };
     revisar();
     window.addEventListener("scroll", revisar, { passive: true });
-    return () => window.removeEventListener("scroll", revisar);
+    window.addEventListener("resize", revisar);
+    return () => {
+      window.removeEventListener("scroll", revisar);
+      window.removeEventListener("resize", revisar);
+    };
   }, []);
+
+  const posicion = { bottom: 16 + elevar };
 
   if (!abierto) {
     if (!visible) return null;
     return (
       <button
         onClick={() => setAbierto(true)}
-        className="group fixed bottom-4 right-4 z-50 flex h-14 animate-in items-center gap-3 rounded-full bg-primary-500 pl-2 pr-5 text-white shadow-strong ring-4 ring-primary-500/15 transition hover:bg-primary-600 hover:ring-primary-500/25"
+        style={posicion}
+        className="group fixed right-4 z-50 flex h-14 animate-in items-center gap-3 rounded-full bg-primary-500 pl-2 pr-5 text-white shadow-strong ring-4 ring-primary-500/15 transition hover:bg-primary-600 hover:ring-primary-500/25"
         aria-label="Escuchar Elite Radio en vivo"
       >
         <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
@@ -40,7 +53,7 @@ export function RadioPlayer() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm" role="region" aria-label="Elite Radio">
+    <div style={posicion} className="fixed right-4 z-50 w-[calc(100vw-2rem)] max-w-sm" role="region" aria-label="Elite Radio">
       <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-strong">
         <div className="flex items-center justify-between bg-secondary-500 py-1 pl-4 pr-1 text-white">
           <span className="flex items-center gap-2 text-sm font-medium">

@@ -80,7 +80,8 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-neutral-200">
-        <div className="container-modern flex flex-col items-start justify-between gap-2 py-5 text-sm text-neutral-500 sm:flex-row sm:items-center">
+        {/* id usado por RadioPlayer: la radio flotante sube para no tapar esta franja. */}
+        <div id="pie-legal" className="container-modern flex flex-col items-start justify-between gap-2 py-5 text-sm text-neutral-500 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Centro Comercial Elite. Todos los derechos reservados.</p>
           <div className="flex gap-5">
             <Link href="/privacidad" className="flex min-h-[44px] items-center hover:text-neutral-900">Privacidad</Link>
