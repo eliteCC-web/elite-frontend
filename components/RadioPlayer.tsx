@@ -21,11 +21,20 @@ export function RadioPlayer() {
     return (
       <button
         onClick={() => setAbierto(true)}
-        className="fixed bottom-4 right-4 z-50 flex h-12 animate-in items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-800 shadow-medium transition-colors hover:bg-neutral-50"
-        aria-label="Abrir Elite Radio"
+        className="group fixed bottom-4 right-4 z-50 flex h-14 animate-in items-center gap-3 rounded-full bg-primary-500 pl-2 pr-5 text-white shadow-strong ring-4 ring-primary-500/15 transition hover:bg-primary-600 hover:ring-primary-500/25"
+        aria-label="Escuchar Elite Radio en vivo"
       >
-        <Radio size={20} className="text-primary-500" aria-hidden="true" />
-        Elite Radio
+        <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
+          <Radio size={20} aria-hidden="true" />
+          <span className="absolute right-1 top-1 flex h-2.5 w-2.5" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+          </span>
+        </span>
+        <span className="flex flex-col items-start leading-tight">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/80">En vivo</span>
+          <span className="text-sm font-semibold">Elite Radio</span>
+        </span>
       </button>
     );
   }
