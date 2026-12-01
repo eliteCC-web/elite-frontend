@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import StoreForm from '@/components/admin/StoreForm';
-import StoreService from '@/services/store.service';
-import { CreateStoreDto } from '@/services/store.service';
+import StoreService, { mensajeErrorTienda, type CreateStoreDto } from '@/services/store.service';
 
 export default function NewStorePage() {
   const router = useRouter();
@@ -26,10 +25,7 @@ export default function NewStorePage() {
       router.push('/admin/stores');
     } catch (err: any) {
       console.error('Error creating store:', err);
-      setError(
-        err.response?.data?.message || 
-        'Error al crear el local. Por favor, inténtelo de nuevo más tarde.'
-      );
+      setError(mensajeErrorTienda(err, 'crear'));
       setIsSubmitting(false);
     }
   };

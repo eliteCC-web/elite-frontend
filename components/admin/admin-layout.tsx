@@ -36,6 +36,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       active: pathname === '/admin/dashboard',
       roles: ['ADMIN', 'COLABORADOR']
     },
+    {
+      name: 'Tiendas',
+      href: '/admin/stores',
+      icon: <Store size={20} />,
+      active: pathname.startsWith('/admin/stores'),
+      roles: ['ADMIN']
+    },
     { 
       name: 'Eventos', 
       href: '/admin/events', 

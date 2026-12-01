@@ -137,8 +137,10 @@ export default function HomePage() {
           </section>
         )}
 
+        <GaleriaElite />
+
         {tiendas.length > 0 && (
-          <section className={`section ${eventos.length > 0 ? 'border-t border-neutral-200 bg-neutral-50' : ''}`} aria-labelledby="titulo-tiendas">
+          <section className="section border-t border-neutral-200 bg-neutral-50" aria-labelledby="titulo-tiendas">
             <div className="container-modern">
               <div className="mb-6 flex items-end justify-between gap-4">
                 <div>
@@ -157,8 +159,6 @@ export default function HomePage() {
         <div className={eventos.length > 0 || tiendas.length > 0 ? 'border-t border-neutral-200' : ''}>
           <FeaturesCarousel />
         </div>
-
-        <GaleriaElite />
 
         <VideoSection
           videoSrc={getPublicUrl('elitecc-web//videos/present_paneles_solares%20(1).mp4')}

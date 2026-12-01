@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import StoreForm from '@/components/admin/StoreForm';
-import StoreService, { Store, UpdateStoreDto } from '@/services/store.service';
+import StoreService, { mensajeErrorTienda, type Store, type UpdateStoreDto } from '@/services/store.service';
 
 export default function EditStoreClientPage({ storeId }: { storeId: string }) {
   const router = useRouter();
@@ -42,10 +42,7 @@ export default function EditStoreClientPage({ storeId }: { storeId: string }) {
       router.push('/admin/stores');
     } catch (err: any) {
       console.error('Error updating store:', err);
-      setError(
-        err.response?.data?.message ||
-          'Error al actualizar el local. Por favor, inténtelo de nuevo más tarde.'
-      );
+      setError(mensajeErrorTienda(err, 'actualizar'));
       setIsSubmitting(false);
     }
   };

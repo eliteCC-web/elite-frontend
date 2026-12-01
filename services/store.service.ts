@@ -30,11 +30,14 @@ export interface Store {
 export interface CreateStoreDto {
   storeNumber: string;
   name: string;
-  phone: string;
+  phone?: string;
   description?: string;
   images?: string[];
   videos?: string[];
-  schedule?: StoreSchedule[];
+  /** null = horario del centro comercial. */
+  schedule?: StoreSchedule[] | null;
+  category?: string;
+  floor?: string;
   isService?: boolean;
 }
 
@@ -76,51 +79,9 @@ const StoreService = {
       });
       return response.data;
     } catch (error) {
-      console.error("Error fetching stores, using sample data:", error);
-      
-      // Datos de ejemplo cuando la API no está disponible
-      const sampleStores: Store[] = [
-        {
-          id: 1,
-          storeNumber: "JOY-1234",
-          name: "JOYERÍA Y COMPRAVENTA LA DINASTÍA",
-          phone: "1111111111",
-          description: "Nos dedicamos a la venta de joyas de oro de 18 kilates, también compramos tus joyas y hacemos empeños por ellas también una de la cosas que más nos identifica es que manejamos garantía de la calidad del producto y del peso comprobando que nuestras joyas son de 18 kilates y donde al mismo tiempo recibes una excelente atención a la hora de consultar por una joya.",
-          images: ["/media/store-images/1750819665937-ez2bdhjczca.jpeg"],
-          schedule: [
-            {
-              day: "monday",
-              isOpen: true,
-              openTime: "09:00",
-              closeTime: "18:00"
-            }
-          ],
-          category: "Joyería",
-          floor: "1",
-          monthlyRent: 2500000,
-          isActive: true,
-          isService: false,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }
-      ];
-      
-      // Simular paginación
-      const startIndex = (page - 1) * limit;
-      const endIndex = startIndex + limit;
-      const paginatedStores = sampleStores.slice(startIndex, endIndex);
-      
-      return {
-        data: paginatedStores,
-        meta: {
-          total: sampleStores.length,
-          page: page,
-          limit: limit,
-          totalPages: Math.ceil(sampleStores.length / limit),
-          hasNextPage: endIndex < sampleStores.length,
-          hasPrevPage: page > 1,
-        }
-      };
+      // Sin datos de ejemplo: el panel debe mostrar el error, no tiendas inventadas.
+      console.error("Error fetching stores:", error);
+      throw error;
     }
   },
 
@@ -153,41 +114,8 @@ const StoreService = {
       const response = await apiClient.get<Store>(`/stores/${id}`);
       return response.data;
     } catch (error) {
-      console.error("Error fetching store, using sample data:", error);
-      
-      // Datos de ejemplo cuando la API no está disponible
-      const sampleStores: Store[] = [
-        {
-          id: 1,
-          storeNumber: "JOY-1234",
-          name: "JOYERÍA Y COMPRAVENTA LA DINASTÍA",
-          phone: "1111111111",
-          description: "Nos dedicamos a la venta de joyas de oro de 18 kilates, también compramos tus joyas y hacemos empeños por ellas también una de la cosas que más nos identifica es que manejamos garantía de la calidad del producto y del peso comprobando que nuestras joyas son de 18 kilates y donde al mismo tiempo recibes una excelente atención a la hora de consultar por una joya.",
-          images: ["/media/store-images/1750819665937-ez2bdhjczca.jpeg"],
-          schedule: [
-            {
-              day: "monday",
-              isOpen: true,
-              openTime: "09:00",
-              closeTime: "18:00"
-            }
-          ],
-          category: "Joyería",
-          floor: "1",
-          monthlyRent: 2500000,
-          isActive: true,
-          isService: false,
-        createdAt: new Date(),
-        updatedAt: new Date()
-        }
-      ];
-      
-      const store = sampleStores.find(s => s.id === id);
-      if (!store) {
-        throw new Error(`Store with ID ${id} not found`);
-      }
-      
-      return store;
+      console.error("Error fetching store:", error);
+      throw error;
     }
   },
 
@@ -222,3 +150,12 @@ const StoreService = {
 };
 
 export default StoreService;
+
+/** Mensaje en español para los errores del backend al guardar una tienda. */
+export function mensajeErrorTienda(err: any, accion: 'crear' | 'actualizar'): string {
+  const m = err?.response?.data?.message;
+  const texto = Array.isArray(m) ? m.join(' ') : String(m ?? '');
+  if (/already exists/i.test(texto)) return 'Ya hay un local con ese número. Revisa el número de local.';
+  if (err?.response?.status === 401 || err?.response?.status === 403) return 'Tu sesión expiró o no tienes permiso. Vuelve a iniciar sesión.';
+  return `No se pudo ${accion} el local. Inténtalo de nuevo.`;
+}

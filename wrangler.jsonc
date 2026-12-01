@@ -5,6 +5,8 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Sin esto esbuild inyecta __name en funciones que next-themes serializa como script en línea, y ese script falla.
+  "keep_names": false,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Imágenes y videos del sitio.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "elite-web-media" }],

@@ -1,495 +1,362 @@
-/* eslint-disable */
-
 'use client';
 
-import React, { useState } from 'react';
-import { Store, CreateStoreDto } from '../../services/store.service';
-import SupabaseService from '../../services/supabase.service';
-import { Building, Clock, Camera, X, Upload, Check, AlertCircle, Loader2 } from 'lucide-react';
-
-interface StoreSchedule {
-  day: string;
-  openTime: string;
-  closeTime: string;
-  isOpen: boolean;
-}
-
-interface StoreFormData {
-  name: string;
-  description: string;
-  address: string;
-  phone: string;
-  isService: boolean;
-  schedule: StoreSchedule[];
-  images: File[];
-}
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Check, Clock, ImagePlus, Loader2, Star, Trash2 } from 'lucide-react';
+import type { CreateStoreDto, Store, StoreSchedule } from '@/services/store.service';
+import SupabaseService from '@/services/supabase.service';
+import { numeroLocal } from '@/lib/utils';
 
 interface StoreFormProps {
   initialData?: Store;
-  onSubmit: (data: Omit<CreateStoreDto, 'id'> & Partial<{id: number}>) => Promise<void>;
+  onSubmit: (data: CreateStoreDto) => Promise<void>;
   onCancel: () => void;
   isSubmitting: boolean;
 }
 
-const DAYS_OF_WEEK = [
+const DIAS = [
   { value: 'monday', label: 'Lunes' },
   { value: 'tuesday', label: 'Martes' },
   { value: 'wednesday', label: 'Miércoles' },
   { value: 'thursday', label: 'Jueves' },
   { value: 'friday', label: 'Viernes' },
   { value: 'saturday', label: 'Sábado' },
-  { value: 'sunday', label: 'Domingo' }
+  { value: 'sunday', label: 'Domingo' },
 ];
 
-export default function StoreForm({ 
-  initialData, 
-  onSubmit, 
-  onCancel, 
-  isSubmitting 
-}: StoreFormProps) {
-  const [formData, setFormData] = useState<StoreFormData>({
-    name: initialData?.name || '',
-    description: initialData?.description || '',
-    address: initialData?.storeNumber || '', // El storeNumber es la address
-    phone: initialData?.phone || '',
-    isService: initialData?.isService || false,
-    schedule: initialData?.schedule || DAYS_OF_WEEK.map(day => ({
-      day: day.value,
-      openTime: '09:00',
-      closeTime: '18:00',
-      isOpen: true
-    })),
-    images: []
-  });
+const CATEGORIAS = [
+  'Moda',
+  'Calzado',
+  'Joyería',
+  'Relojes y accesorios',
+  'Textiles',
+  'Insumos',
+  'Tecnología',
+  'Belleza',
+  'Comidas',
+  'Hogar',
+  'Banco',
+  'Corresponsal',
+];
 
-  console.log('StoreForm initial state:', formData);
+const MAX_FOTOS = 15;
+const MAX_MB = 5;
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [uploadingImages, setUploadingImages] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{current: number, total: number} | null>(null);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+const horarioBase = (): StoreSchedule[] => DIAS.map((d) => ({ day: d.value, openTime: '09:00', closeTime: '18:00', isOpen: true }));
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
-    if (errors[name]) {
-      setErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[name];
-        return newErrors;
-      });
-    }
-  };
+/** Número provisional para locales sin número conocido (la web no lo muestra). */
+const numeroProvisional = (nombre: string) => {
+  const base = nombre
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 30);
+  return `SN-${base || 'local'}-${Date.now().toString(36)}`;
+};
 
-  const handleScheduleChange = (dayIndex: number, field: keyof StoreSchedule, value: string | boolean) => {
-    setFormData(prev => ({
-      ...prev,
-      schedule: prev.schedule.map((schedule, index) => 
-        index === dayIndex ? { ...schedule, [field]: value } : schedule
-      )
-    }));
-  };
+type Foto = { tipo: 'guardada'; path: string } | { tipo: 'nueva'; file: File; vista: string };
 
-  const handleImageSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
+/**
+ * Formulario de tienda o servicio para el panel.
+ * Conserva las fotos ya guardadas (se pueden quitar o elegir portada) y agrega nuevas;
+ * el número de local y el teléfono son opcionales porque varios locales aún no los tienen.
+ */
+export default function StoreForm({ initialData, onSubmit, onCancel, isSubmitting }: StoreFormProps) {
+  const [nombre, setNombre] = useState(initialData?.name ?? '');
+  const [categoria, setCategoria] = useState(initialData?.category ?? '');
+  const [numero, setNumero] = useState(numeroLocal(initialData?.storeNumber) ?? '');
+  const [piso, setPiso] = useState(initialData?.floor ?? '');
+  const [telefono, setTelefono] = useState(initialData?.phone ?? '');
+  const [descripcion, setDescripcion] = useState(initialData?.description ?? '');
+  const [esServicio, setEsServicio] = useState(initialData?.isService ?? false);
+  const [horarioPropio, setHorarioPropio] = useState(Boolean(initialData?.schedule?.length));
+  const [horario, setHorario] = useState<StoreSchedule[]>(initialData?.schedule?.length ? initialData.schedule : horarioBase());
+  const [fotos, setFotos] = useState<Foto[]>((initialData?.images ?? []).map((path) => ({ tipo: 'guardada', path })));
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [subiendo, setSubiendo] = useState<{ actual: number; total: number } | null>(null);
 
-    if (selectedFiles.length + files.length > 10) {
-      setErrors(prev => ({ ...prev, images: 'Máximo 10 imágenes permitidas' }));
+  // Libera las vistas previas al salir.
+  useEffect(
+    () => () => fotos.forEach((f) => f.tipo === 'nueva' && URL.revokeObjectURL(f.vista)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const ocupado = isSubmitting || subiendo !== null;
+  const nuevas = useMemo(() => fotos.filter((f) => f.tipo === 'nueva').length, [fotos]);
+
+  const agregarFotos = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivos = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    const invalida = archivos.find((f) => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > MAX_MB * 1024 * 1024);
+    if (invalida) {
+      setErrores((p) => ({ ...p, fotos: `«${invalida.name}» no es JPG, PNG o WEBP, o pesa más de ${MAX_MB} MB.` }));
       return;
     }
-
-    const newFiles = Array.from(files);
-    setSelectedFiles(prev => [...prev, ...newFiles]);
-
-    // Crear URLs de vista previa
-    const newPreviewUrls = newFiles.map(file => URL.createObjectURL(file));
-    setPreviewUrls(prev => [...prev, ...newPreviewUrls]);
+    if (fotos.length + archivos.length > MAX_FOTOS) {
+      setErrores((p) => ({ ...p, fotos: `Máximo ${MAX_FOTOS} fotos por local.` }));
+      return;
+    }
+    setErrores((p) => {
+      const resto = { ...p };
+      delete resto.fotos;
+      return resto;
+    });
+    setFotos((p) => [...p, ...archivos.map((file) => ({ tipo: 'nueva' as const, file, vista: URL.createObjectURL(file) }))]);
   };
 
-  const removeSelectedImage = (index: number) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
-    setPreviewUrls(prev => {
-      URL.revokeObjectURL(prev[index]); // Liberar memoria
-      return prev.filter((_, i) => i !== index);
+  const quitarFoto = (i: number) =>
+    setFotos((p) => {
+      const f = p[i];
+      if (f?.tipo === 'nueva') URL.revokeObjectURL(f.vista);
+      return p.filter((_, j) => j !== i);
+    });
+
+  const hacerPortada = (i: number) => setFotos((p) => [p[i], ...p.filter((_, j) => j !== i)]);
+
+  const cambiarDia = (i: number, campo: keyof StoreSchedule, valor: string | boolean) =>
+    setHorario((p) => p.map((d, j) => (j === i ? { ...d, [campo]: valor } : d)));
+
+  const validar = () => {
+    const e: Record<string, string> = {};
+    if (!nombre.trim()) e.nombre = 'Escribe el nombre del local.';
+    if (fotos.length === 0) e.fotos = 'Agrega al menos una foto: es la que se ve en el directorio.';
+    setErrores(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const enviar = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!validar()) return;
+
+    let paths: string[];
+    try {
+      const total = nuevas;
+      let actual = 0;
+      paths = [];
+      for (const f of fotos) {
+        if (f.tipo === 'guardada') {
+          paths.push(f.path);
+          continue;
+        }
+        setSubiendo({ actual: ++actual, total });
+        const r = await SupabaseService.uploadImage(f.file, 'store-images');
+        if (r.error || !r.path) throw new Error(r.error || 'sin ruta');
+        // Mismo formato que las fotos ya guardadas: /media/<carpeta>/<archivo>.
+        paths.push(`/media/${r.path}`);
+      }
+    } catch {
+      setErrores((p) => ({ ...p, fotos: 'No se pudieron subir las fotos. Revisa la conexión e inténtalo de nuevo.' }));
+      setSubiendo(null);
+      return;
+    }
+    setSubiendo(null);
+
+    // Si no hay número conocido se conserva el provisional que ya tenía (o se crea uno).
+    const anterior = initialData?.storeNumber;
+    const storeNumber = numero.trim() || (anterior && !numeroLocal(anterior) ? anterior : numeroProvisional(nombre));
+
+    await onSubmit({
+      storeNumber,
+      name: nombre.trim(),
+      category: categoria.trim() || undefined,
+      floor: piso.trim() || undefined,
+      phone: telefono.trim(),
+      description: descripcion.trim(),
+      images: paths,
+      schedule: horarioPropio ? horario : null,
+      isService: esServicio,
     });
   };
 
-  const uploadImagesToSupabase = async (files: File[]): Promise<string[]> => {
-    const uploadedUrls: string[] = [];
-    
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      
-      if (!file.type.startsWith('image/')) {
-        throw new Error('Solo se permiten archivos de imagen');
-      }
-
-      if (file.size > 5 * 1024 * 1024) {
-        throw new Error('Cada imagen debe ser menor a 5MB');
-      }
-
-      setUploadProgress({ current: i + 1, total: files.length });
-
-      const result = await SupabaseService.uploadImage(file, 'store-images');
-      
-      if (result.error) {
-        throw new Error(result.error);
-      }
-      
-      uploadedUrls.push(result.url);
-    }
-
-    return uploadedUrls;
-  };
-
-  const validateForm = (): boolean => {
-    console.log('Validating form...');
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.address.trim()) {
-      newErrors.address = 'La dirección es requerida';
-    }
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'El nombre es requerido';
-    }
-
-    if (!formData.description.trim()) {
-      newErrors.description = 'La descripción es requerida';
-    }
-
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'El teléfono es requerido';
-    }
-
-    if (selectedFiles.length === 0) {
-      newErrors.images = 'Al menos una imagen es requerida';
-    }
-
-    console.log('Validation errors:', newErrors);
-    setErrors(newErrors);
-    const isValid = Object.keys(newErrors).length === 0;
-    console.log('Form is valid:', isValid);
-    return isValid;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('StoreForm handleSubmit called - button clicked!');
-    
-    if (!validateForm()) {
-      console.log('Form validation failed');
-      return;
-    }
-
-    console.log('Form validation passed, starting image upload...');
-    setUploadingImages(selectedFiles.length > 0);
-
-    try {
-      let storeImagesUrls: string[] = [];
-
-      // Subir imágenes solo si hay archivos seleccionados
-      if (selectedFiles.length > 0) {
-        console.log('Uploading images to Supabase...');
-        storeImagesUrls = await uploadImagesToSupabase(selectedFiles);
-        console.log('Images uploaded successfully:', storeImagesUrls);
-      }
-
-      // Preparar datos para enviar al backend
-      const dataToSend: CreateStoreDto = {
-        storeNumber: formData.address, // La address es el storeNumber
-        name: formData.name,
-        phone: formData.phone,
-        description: formData.description,
-        images: storeImagesUrls,
-        schedule: formData.schedule,
-        isService: formData.isService
-      };
-
-      console.log('Calling onSubmit with data:', dataToSend);
-      await onSubmit(dataToSend);
-      console.log('onSubmit completed successfully');
-    } catch (error) {
-      console.error('Error in StoreForm handleSubmit:', error);
-      setErrors(prev => ({ ...prev, images: 'Error al subir las imágenes. Inténtalo de nuevo.' }));
-    } finally {
-      setUploadingImages(false);
-      setUploadProgress(null);
-    }
-  };
+  const campo = 'input w-full';
+  const etiqueta = 'mb-1 block text-sm font-medium text-neutral-800';
+  const ayuda = 'mt-1 text-xs text-neutral-500';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Tipo de registro */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Tipo de Registro
-        </label>
-        <div className="flex items-center">
-          <input
-            id="isService"
-            name="isService"
-            type="checkbox"
-            checked={formData.isService}
-            onChange={(e) => setFormData(prev => ({ ...prev, isService: e.target.checked }))}
-            className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
-          />
-          <label 
-            htmlFor="isService" 
-            className="ml-2 block text-sm text-gray-700"
-          >
-            Es un servicio (banco, corresponsal, etc.)
+    <form onSubmit={enviar} className="space-y-8" noValidate>
+      <section className="space-y-4">
+        <div>
+          <label htmlFor="nombre" className={etiqueta}>
+            Nombre del local *
           </label>
+          <input id="nombre" className={`${campo} ${errores.nombre ? 'input-error' : ''}`} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Joyería La Dinastía" />
+          {errores.nombre && <p className="mt-1 text-sm text-red-600">{errores.nombre}</p>}
         </div>
-        <p className="mt-1 text-xs text-gray-500">
-          Marca esta opción si es un servicio en lugar de una tienda comercial
-        </p>
-      </div>
 
-      {/* Información del Local */}
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center gap-2">
-          <Building size={20} />
-          Información del Local
-        </h3>
-        
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Nombre del Local
+            <label htmlFor="categoria" className={etiqueta}>
+              Categoría
             </label>
-            <input
-              name="name"
-              type="text"
-              required
-              value={formData.name}
-              onChange={handleChange}
-              className={`block w-full px-3 py-2.5 border ${
-                errors.name ? 'border-red-500' : 'border-gray-200'
-              } rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent`}
-              placeholder="Nombre de tu local"
-            />
-            {errors.name && (
-              <p className="mt-1 text-sm text-red-600">{errors.name}</p>
-            )}
+            <input id="categoria" list="categorias-tienda" className={campo} value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ej.: Moda" />
+            <datalist id="categorias-tienda">
+              {CATEGORIAS.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+            <p className={ayuda}>Elige una de la lista o escribe otra.</p>
           </div>
-
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Descripción del Local
-            </label>
-            <textarea
-              name="description"
-              required
-              value={formData.description}
-              onChange={handleChange}
-              rows={3}
-              className={`block w-full px-3 py-2.5 border ${
-                errors.description ? 'border-red-500' : 'border-gray-200'
-              } rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent`}
-              placeholder="Describe tu local, productos o servicios..."
-            />
-            {errors.description && (
-              <p className="mt-1 text-sm text-red-600">{errors.description}</p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Dirección del Local
-              </label>
-              <input
-                name="address"
-                type="text"
-                required
-                value={formData.address}
-                onChange={handleChange}
-                className={`block w-full px-3 py-2.5 border ${
-                  errors.address ? 'border-red-500' : 'border-gray-200'
-                } rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent`}
-                placeholder="Dirección del local"
-              />
-              {errors.address && (
-                <p className="mt-1 text-sm text-red-600">{errors.address}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Teléfono del Local
-              </label>
-              <input
-                name="phone"
-                type="tel"
-                required
-                value={formData.phone}
-                onChange={handleChange}
-                className={`block w-full px-3 py-2.5 border ${
-                  errors.phone ? 'border-red-500' : 'border-gray-200'
-                } rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent`}
-                placeholder="3001234567"
-              />
-              {errors.phone && (
-                <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Horarios de Atención */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
-              <Clock size={16} />
-              Horarios de Atención
-            </label>
-            <div className="space-y-3">
-              {formData.schedule.map((schedule, index) => (
-                <div key={schedule.day} className="flex items-center gap-3 p-3 bg-gray-50 rounded-md">
-                  <div className="flex items-center gap-2 min-w-[120px]">
-                    <input
-                      type="checkbox"
-                      checked={schedule.isOpen}
-                      onChange={(e) => handleScheduleChange(index, 'isOpen', e.target.checked)}
-                      className="rounded border-gray-300 text-red-500 focus:ring-red-500"
-                    />
-                    <span className="text-sm font-medium">
-                      {DAYS_OF_WEEK.find(day => day.value === schedule.day)?.label}
-                    </span>
-                  </div>
-                  
-                  {schedule.isOpen ? (
-                    <>
-                      <input
-                        type="time"
-                        value={schedule.openTime}
-                        onChange={(e) => handleScheduleChange(index, 'openTime', e.target.value)}
-                        className="px-2 py-1 border border-gray-300 rounded text-sm"
-                      />
-                      <span className="text-gray-500">a</span>
-                      <input
-                        type="time"
-                        value={schedule.closeTime}
-                        onChange={(e) => handleScheduleChange(index, 'closeTime', e.target.value)}
-                        className="px-2 py-1 border border-gray-300 rounded text-sm"
-                      />
-                    </>
-                  ) : (
-                    <span className="text-gray-500 text-sm">Cerrado</span>
-                  )}
-                </div>
+            <span className={etiqueta}>Tipo</span>
+            <div className="flex gap-2" role="radiogroup" aria-label="Tipo">
+              {[
+                { v: false, t: 'Tienda' },
+                { v: true, t: 'Servicio' },
+              ].map((o) => (
+                <button
+                  key={o.t}
+                  type="button"
+                  role="radio"
+                  aria-checked={esServicio === o.v}
+                  onClick={() => setEsServicio(o.v)}
+                  className={`min-h-[44px] flex-1 rounded-lg border px-3 text-sm font-medium transition ${
+                    esServicio === o.v ? 'border-secondary-500 bg-secondary-500 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
+                  }`}
+                >
+                  {o.t}
+                </button>
               ))}
             </div>
-          </div>
-
-          {/* Selección de imágenes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Fotos del Local (máximo 10)
-            </label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-              <input
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={handleImageSelection}
-                disabled={selectedFiles.length >= 10}
-                className="hidden"
-                id="store-images"
-              />
-              <label
-                htmlFor="store-images"
-                className={`cursor-pointer flex flex-col items-center ${
-                  selectedFiles.length >= 10 
-                    ? 'opacity-50 cursor-not-allowed' 
-                    : 'hover:text-red-600'
-                }`}
-              >
-                <Upload size={24} className="mb-2" />
-                <span className="text-sm">
-                  {selectedFiles.length >= 10 
-                    ? 'Máximo de imágenes alcanzado'
-                    : 'Haz clic para seleccionar imágenes'
-                  }
-                </span>
-                <span className="text-xs text-gray-500 mt-1">
-                  {selectedFiles.length}/10 imágenes
-                </span>
-              </label>
-            </div>
-
-            {/* Vista previa de imágenes seleccionadas */}
-            {selectedFiles.length > 0 && (
-              <div className="mt-4">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">
-                  Imágenes seleccionadas ({selectedFiles.length}):
-                </h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {selectedFiles.map((file, index) => (
-                    <div key={index} className="relative group">
-                      <img
-                        src={previewUrls[index]}
-                        alt={`Imagen ${index + 1}`}
-                        className="w-full h-24 object-cover rounded-md"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeSelectedImage(index)}
-                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="Eliminar imagen"
-                      >
-                        <X size={12} />
-                      </button>
-                      <div className="absolute bottom-1 left-1 bg-black bg-opacity-50 text-white text-xs px-1 rounded">
-                        {index + 1}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Mensaje de error de imagen */}
-            {errors.images && (
-              <div className="flex items-center text-sm text-red-600 mt-2">
-                <AlertCircle size={16} className="mr-2" />
-                {errors.images}
-              </div>
-            )}
+            <p className={ayuda}>Servicio: bancos, corresponsales, cajeros…</p>
           </div>
         </div>
-      </div>
 
-      {/* Botones */}
-      <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-        >
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="numero" className={etiqueta}>
+              Número de local
+            </label>
+            <input id="numero" className={campo} value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Ej.: 144A" />
+            <p className={ayuda}>Opcional. Si lo dejas vacío no se muestra.</p>
+          </div>
+          <div>
+            <label htmlFor="piso" className={etiqueta}>
+              Piso
+            </label>
+            <input id="piso" className={campo} value={piso} onChange={(e) => setPiso(e.target.value)} placeholder="Ej.: 1" />
+          </div>
+          <div>
+            <label htmlFor="telefono" className={etiqueta}>
+              Teléfono o WhatsApp
+            </label>
+            <input id="telefono" type="tel" inputMode="tel" className={campo} value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej.: 3001234567" />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="descripcion" className={etiqueta}>
+            Descripción
+          </label>
+          <textarea id="descripcion" rows={4} className={campo} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Qué vende o qué servicio presta el local." />
+        </div>
+      </section>
+
+      <section className="space-y-3 border-t border-neutral-200 pt-6">
+        <div className="flex items-center justify-between gap-4">
+          <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-900">
+            <ImagePlus size={18} aria-hidden="true" /> Fotos *
+          </h3>
+          <span className="text-xs text-neutral-500">
+            {fotos.length}/{MAX_FOTOS}
+          </span>
+        </div>
+        <p className="text-sm text-neutral-600">La primera es la portada que se ve en el directorio y en la portada del sitio.</p>
+
+        {fotos.length > 0 && (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {fotos.map((f, i) => (
+              <li key={f.tipo === 'guardada' ? f.path : f.vista} className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+                <div className="relative aspect-[4/3] bg-neutral-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.tipo === 'guardada' ? f.path : f.vista} alt={`Foto ${i + 1}`} className="size-full object-cover" />
+                  {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-neutral-900">Portada</span>}
+                  {f.tipo === 'nueva' && <span className="absolute right-2 top-2 rounded-full bg-secondary-500 px-2 py-0.5 text-xs font-semibold text-white">Nueva</span>}
+                </div>
+                <div className="flex">
+                  {i > 0 && (
+                    <button type="button" onClick={() => hacerPortada(i)} className="flex min-h-[40px] flex-1 items-center justify-center gap-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50">
+                      <Star size={14} aria-hidden="true" /> Portada
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => quitarFoto(i)}
+                    className="flex min-h-[40px] flex-1 items-center justify-center gap-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                    aria-label={`Quitar foto ${i + 1}`}
+                  >
+                    <Trash2 size={14} aria-hidden="true" /> Quitar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {fotos.length < MAX_FOTOS && (
+          <label className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-neutral-300 p-4 text-sm text-neutral-700 hover:border-secondary-500 hover:text-secondary-500">
+            <ImagePlus size={22} aria-hidden="true" />
+            Agregar fotos
+            <span className="text-xs text-neutral-500">JPG, PNG o WEBP, hasta {MAX_MB} MB cada una</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={agregarFotos} />
+          </label>
+        )}
+        {errores.fotos && (
+          <p className="flex items-center gap-2 text-sm text-red-600">
+            <AlertCircle size={16} aria-hidden="true" /> {errores.fotos}
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-3 border-t border-neutral-200 pt-6">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-900">
+          <Clock size={18} aria-hidden="true" /> Horario
+        </h3>
+        <label className="flex items-start gap-3 text-sm text-neutral-700">
+          <input type="checkbox" className="mt-0.5 size-4" checked={horarioPropio} onChange={(e) => setHorarioPropio(e.target.checked)} />
+          <span>
+            Este local tiene un horario distinto al del centro comercial
+            <span className="block text-xs text-neutral-500">Si no lo marcas, se entiende que abre en el horario del centro comercial.</span>
+          </span>
+        </label>
+        {horarioPropio && (
+          <div className="space-y-2">
+            {horario.map((d, i) => (
+              <div key={d.day} className="flex flex-wrap items-center gap-3 rounded-lg bg-neutral-50 p-3">
+                <label className="flex min-w-[120px] items-center gap-2 text-sm font-medium">
+                  <input type="checkbox" className="size-4" checked={d.isOpen} onChange={(e) => cambiarDia(i, 'isOpen', e.target.checked)} />
+                  {DIAS.find((x) => x.value === d.day)?.label}
+                </label>
+                {d.isOpen ? (
+                  <span className="flex items-center gap-2 text-sm">
+                    <input type="time" aria-label="Abre" className="input py-1" value={d.openTime} onChange={(e) => cambiarDia(i, 'openTime', e.target.value)} />
+                    a
+                    <input type="time" aria-label="Cierra" className="input py-1" value={d.closeTime} onChange={(e) => cambiarDia(i, 'closeTime', e.target.value)} />
+                  </span>
+                ) : (
+                  <span className="text-sm text-neutral-500">Cerrado</span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 pt-6 sm:flex-row sm:justify-end">
+        <button type="button" onClick={onCancel} className="btn btn-outline" disabled={ocupado}>
           Cancelar
         </button>
-        <button
-          type="submit"
-          disabled={isSubmitting || uploadingImages}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSubmitting || uploadingImages ? (
+        <button type="submit" className="btn btn-primary" disabled={ocupado}>
+          {ocupado ? (
             <>
-              <Loader2 size={16} className="mr-2 animate-spin" />
-              {uploadingImages ? 
-                `Subiendo imágenes... ${uploadProgress ? `${uploadProgress.current}/${uploadProgress.total}` : ''}` :
-                'Guardando...'
-              }
+              <Loader2 size={16} className="mr-2 animate-spin" aria-hidden="true" />
+              {subiendo ? `Subiendo fotos ${subiendo.actual}/${subiendo.total}…` : 'Guardando…'}
             </>
           ) : (
             <>
-              <Check size={16} className="mr-2" />
-              Guardar Local
+              <Check size={16} className="mr-2" aria-hidden="true" />
+              Guardar
             </>
           )}
         </button>
