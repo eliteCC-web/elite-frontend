@@ -3,13 +3,14 @@ import { getPublicUrl, cn } from '@/lib/utils';
 /**
  * Fotos reales del centro comercial y de sus actividades.
  * Celular: 2 columnas. Escritorio: mosaico de 4 columnas por 2 filas, sin huecos.
+ * Fotos nuevas en WebP, redimensionadas al tamaño de su celda (~700-900 px de ancho). `foco` ajusta el recorte.
  */
-const FOTOS = [
+const FOTOS: { src: string; alt: string; clase: string; foco?: string }[] = [
   { src: 'marca/plazoleta-2.jpg', alt: 'Plazoleta de comidas con la mascota de Elite', clase: 'row-span-2 lg:col-start-1 lg:row-start-1' },
-  { src: 'marca/evento-ninos.jpg', alt: 'Actividad para niños en el centro comercial', clase: 'lg:col-start-2 lg:row-start-2' },
-  { src: 'marca/dia-nino-1.jpg', alt: 'Niños pintando con colores en una actividad de Elite', clase: 'lg:col-start-3 lg:row-start-2' },
+  { src: 'marca/familia-taller.webp', alt: 'Niños en un taller de cocina en Elite', clase: 'lg:col-start-2 lg:row-start-2', foco: 'object-[center_45%]' },
+  { src: 'marca/familia-moto.webp', alt: 'Visitante en moto durante una actividad de Elite', clase: 'lg:col-start-3 lg:row-start-2', foco: 'object-[center_55%]' },
   { src: 'marca/navidad.jpg', alt: 'Pasillo de tiendas con decoración de Navidad', clase: 'col-span-2 lg:col-start-2 lg:row-start-1' },
-  { src: 'marca/mascota-ninos.jpg', alt: 'La mascota de Elite con niños', clase: 'row-span-2 lg:col-start-4 lg:row-start-1' },
+  { src: 'marca/familia-evento.webp', alt: 'Niños y familias en un evento de Elite bajo la decoración de sombrillas', clase: 'row-span-2 lg:col-start-4 lg:row-start-1' },
   { src: 'marca/plazoleta-1.jpg', alt: 'Plazoleta de comidas de Elite', clase: 'row-span-2 lg:hidden' },
 ];
 
@@ -29,7 +30,7 @@ export function GaleriaElite() {
                 src={getPublicUrl(f.src)}
                 alt={f.alt}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03] motion-reduce:transition-none"
+                className={cn('h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03] motion-reduce:transition-none', f.foco)}
               />
             </li>
           ))}
