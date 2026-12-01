@@ -53,62 +53,63 @@ export default function HomePage() {
       <RadioPlayer />
 
       <main id="contenido">
-        {/* Portada: funciona sin foto; si /media/hero HD.jpg existe, se suma como fondo */}
-        <section className="relative overflow-hidden bg-secondary-500 text-white">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-[0.07]"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
-              backgroundSize: '48px 48px',
-            }}
-          />
+        {/* Portada: la foto real del edificio a todo color, con un degradado neutro solo donde va el texto.
+            Sin foto, queda un fondo oscuro neutro y el texto sigue legible. */}
+        <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-neutral-900 text-white sm:min-h-[70vh] lg:min-h-[72vh]">
           <ImagenOpcional
             src={getPublicUrl('elitecc-web//hero%20HD.jpg')}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+            alt="Edificio del Centro Comercial Elite visto desde el aire, en el centro de Cali"
+            eager
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_40%]"
           />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-primary-500" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/50 via-transparent to-transparent lg:block" />
 
-          <div className="container-modern relative grid items-center gap-10 py-14 sm:py-16 lg:grid-cols-5 lg:gap-14 lg:py-20">
-            <div className="lg:col-span-3">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/70">Cali, Colombia</p>
-              <h1 className="t-display">Centro Comercial Elite</h1>
-              <p className="mt-4 max-w-lectura text-base leading-relaxed text-white/80 sm:text-lg">
-                Tiendas, servicios y eventos en el centro de Cali.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/tiendas" className="btn btn-lg bg-white text-secondary-500 hover:bg-neutral-100">
-                  Ver tiendas
-                  <ArrowRight size={20} aria-hidden="true" />
-                </Link>
-                <Link href="/eventos" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">
-                  Ver eventos
-                </Link>
-              </div>
+          <div className="container-modern w-full pb-10 pt-24 sm:pb-14 lg:pb-20">
+            <p className="mb-3 flex items-center gap-2 text-sm font-medium text-white/85">
+              <MapPin size={16} aria-hidden="true" />
+              Calle 14 con Carrera 7, Cali
+            </p>
+            <h1 className="t-display max-w-[14ch] text-balance [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">Centro Comercial Elite</h1>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
+              Tiendas, servicios y eventos en el centro de Cali.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/tiendas" className="btn btn-lg btn-primary">
+                Ver tiendas
+                <ArrowRight size={20} aria-hidden="true" />
+              </Link>
+              <Link
+                href="#visitanos"
+                className="inline-flex min-h-[44px] items-center gap-2 font-medium text-white underline-offset-4 hover:underline"
+              >
+                Cómo llegar
+              </Link>
             </div>
-
-            <nav className="lg:col-span-2" aria-label="Accesos rápidos">
-              <ul className="divide-y divide-white/15 overflow-hidden rounded-xl border border-white/20 bg-white/5">
-                {ACCESOS.map(({ href, texto, detalle, icono: Icono }) => (
-                  <li key={texto}>
-                    <Link href={href} className="group flex min-h-[64px] items-center gap-4 px-4 py-3 transition-colors hover:bg-white/10">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
-                        <Icono size={20} aria-hidden="true" />
-                      </span>
-                      <span className="flex-1">
-                        <span className="block font-medium">{texto}</span>
-                        <span className="block text-sm text-white/65">{detalle}</span>
-                      </span>
-                      <ArrowRight size={16} className="text-white/50 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
           </div>
         </section>
+
+        {/* Accesos rápidos: fuera de la foto, para que la portada respire y sean fáciles de tocar */}
+        <nav aria-label="Accesos rápidos" className="border-b border-neutral-200 bg-white">
+          <ul className="container-modern grid grid-cols-2 lg:grid-cols-4">
+            {ACCESOS.map(({ href, texto, detalle, icono: Icono }, i) => (
+              <li
+                key={texto}
+                className={`${i % 2 === 1 ? 'border-l' : ''} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''} border-neutral-200`}
+              >
+                <Link href={href} className="group flex min-h-[72px] items-center gap-3 px-3 py-4 transition-colors hover:bg-neutral-50 sm:px-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+                    <Icono size={20} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium text-neutral-900">{texto}</span>
+                    <span className="hidden text-sm text-neutral-500 sm:block">{detalle}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {eventos.length > 0 && (
           <section className="section" aria-labelledby="titulo-eventos">
