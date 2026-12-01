@@ -107,7 +107,7 @@ export default function ProfilePage() {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-20 lg:pt-24">
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
           <LoadingSpinner size="lg" text="Cargando perfil..." />
         </div>
         <Footer />
@@ -119,7 +119,7 @@ export default function ProfilePage() {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-20 lg:pt-24">
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
           <div className="text-center">
             <h2 className="text-2xl font-bold text-gray-800 mb-2">Error al cargar perfil</h2>
             <p className="text-gray-600">{error || 'No se pudo cargar la información del perfil'}</p>
@@ -130,10 +130,13 @@ export default function ProfilePage() {
     );
   }
 
+  // Columna lateral solo para roles con turnos o local; para el resto la información ocupa todo el ancho.
+  const conLateral = (TURNOS_ACTIVOS && hasRole('COLABORADOR')) || hasRole('CLIENTE_INTERNO');
+
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-gray-50 py-8 pt-20 lg:pt-24">
+      <main className="min-h-screen bg-gray-50 py-8">
         <div className="container mx-auto px-4 max-w-6xl">
           
           {/* Header del perfil */}
@@ -194,10 +197,12 @@ export default function ProfilePage() {
                     <Mail size={16} className="flex-shrink-0" />
                     <span className="truncate">{profile.email}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-gray-600 min-w-0">
-                    <Phone size={16} className="flex-shrink-0" />
-                    <span className="truncate">{profile.phone}</span>
-                  </div>
+                  {profile.phone?.trim() && (
+                    <div className="flex items-center gap-2 text-gray-600 min-w-0">
+                      <Phone size={16} className="flex-shrink-0" />
+                      <span className="truncate">{profile.phone}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -207,14 +212,14 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             {/* Información Personal - Todos los roles */}
-            <div className="lg:col-span-1">
+            <div className={conLateral ? 'lg:col-span-1' : 'lg:col-span-3'}>
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
                 <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
                   <User size={20} />
                   Información Personal
                 </h2>
                 
-                <div className="space-y-4">
+                <div className={conLateral ? 'space-y-4' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'}>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Nombre Completo</label>
                     <p className="text-gray-800">{profile.firstName} {profile.lastName}</p>
@@ -227,7 +232,7 @@ export default function ProfilePage() {
                   
                   <div>
                     <label className="text-sm font-medium text-gray-500">Teléfono</label>
-                    <p className="text-gray-800">{profile.phone}</p>
+                    <p className="text-gray-800">{profile.phone?.trim() || 'Sin registrar'}</p>
                   </div>
                   
                   <div>
@@ -248,6 +253,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Contenido específico por rol */}
+            {conLateral && (
             <div className="lg:col-span-2">
               
               {/* COLABORADOR - Horarios */}
@@ -282,7 +288,8 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              {/* Información adicional para todos */}
+              {/* Actividad: solo si el rol tiene algo que mostrar (si no, la tarjeta quedaba vacía). */}
+              {((TURNOS_ACTIVOS && hasRole('COLABORADOR')) || hasRole('CLIENTE_INTERNO')) && (
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
                 <h2 className="text-lg font-semibold text-gray-800 mb-4">
                   Actividad Reciente
@@ -318,7 +325,9 @@ export default function ProfilePage() {
                   )}
                 </div>
               </div>
+              )}
             </div>
+            )}
           </div>
         </div>
       </main>

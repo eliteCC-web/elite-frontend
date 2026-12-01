@@ -121,12 +121,6 @@ export default function Navbar() {
                           <UserRound size={20} aria-hidden="true" />
                           Mi perfil
                         </Link>
-                        {hasRole('ADMIN') && (
-                          <Link role="menuitem" href="/admin" className="dropdown-item">
-                            <ShieldCheck size={20} aria-hidden="true" />
-                            Panel de administración
-                          </Link>
-                        )}
                         <button
                           role="menuitem"
                           onClick={() => {
@@ -226,9 +220,9 @@ export default function Navbar() {
                       </li>
                       {hasRole('ADMIN') && (
                         <li>
-                          <Link href="/admin" className="nav-link gap-3 px-3 text-base">
+                          <Link href="/admin/dashboard" className="nav-link gap-3 px-3 text-base">
                             <ShieldCheck size={20} aria-hidden="true" />
-                            Panel de administración
+                            Administración
                           </Link>
                         </li>
                       )}

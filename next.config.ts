@@ -15,6 +15,8 @@ const nextConfig = {
   // Turnos no se usa en la web pública (ver lib/funciones.ts)
   async redirects() {
     return [
+      // /admin no tiene página propia: el panel empieza en el dashboard.
+      { source: '/admin', destination: '/admin/dashboard', permanent: false },
       { source: '/admin/schedules/:ruta*', destination: '/admin/dashboard', permanent: false },
       { source: '/mi-horario/:ruta*', destination: '/perfil', permanent: false },
     ];
