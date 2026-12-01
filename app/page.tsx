@@ -1,371 +1,173 @@
-/* eslint-disable */
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
-import { Calendar, ShoppingBag, Star, ChevronRight, ArrowRight, Sparkles, Radio } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Store, ConciergeBell, CalendarDays, MapPin } from 'lucide-react';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
 import { getPublicUrl } from '@/lib/utils';
-import { TextGenerateEffect } from '@/components/ui/text-generate-effect';
-import { useEffect, useState } from 'react';
-import StoreService, { type Store } from '@/services/store.service';
-import StoreCard from '@/components/StoreCard';
+import StoreService, { type Store as StoreType } from '@/services/store.service';
 import EventService, { type Event as EventType } from '@/services/event.service';
-import { default as EventCardComponent } from '@/components/EventCard';
+import StoreCard from '@/components/StoreCard';
+import EventCard from '@/components/EventCard';
+import ImagenOpcional from '@/components/ui/ImagenOpcional';
 import { FeaturesCarousel } from '@/components/FeaturesCarousel';
 import { VideoSection } from '@/components/VideoSection';
 import { MapSection } from '@/components/MapSection';
 import { RadioPlayer } from '@/components/RadioPlayer';
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 40 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" as const },
-  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }
-};
+const ACCESOS = [
+  { href: '/tiendas', texto: 'Tiendas', detalle: 'Directorio de locales', icono: Store },
+  { href: '/servicios', texto: 'Servicios', detalle: 'Bancos, corresponsales y más', icono: ConciergeBell },
+  { href: '/eventos', texto: 'Eventos', detalle: 'Agenda de actividades', icono: CalendarDays },
+  { href: '#visitanos', texto: 'Cómo llegar', detalle: 'Dirección y mapa', icono: MapPin },
+];
 
 export default function HomePage() {
-  const [featuredStores, setFeaturedStores] = useState<Store[]>([]);
-  const [featuredEvents, setFeaturedEvents] = useState<EventType[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [tiendas, setTiendas] = useState<StoreType[]>([]);
+  const [eventos, setEventos] = useState<EventType[]>([]);
 
+  // En la portada, una sección sin contenido no se muestra: ni encabezado ni mensaje.
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [storesResponse, eventsResponse] = await Promise.all([
-          StoreService.getAllStores(1, 3),
-          EventService.getAllEvents(1, 6)
-        ]);
-        setFeaturedStores(storesResponse.data);
-        const featured = eventsResponse.data.filter(event => event.isFeatured).slice(0, 3);
-        setFeaturedEvents(featured);
-      } catch (err: any) {
-        console.error("Error fetching data:", err);
-        setError("Error al cargar los datos");
-      } finally {
-        setLoading(false);
+    let activo = true;
+    (async () => {
+      const [t, e] = await Promise.allSettled([StoreService.getStores(1, 3), EventService.getAllEvents(1, 12)]);
+      if (!activo) return;
+      if (t.status === 'fulfilled') setTiendas(t.value.data);
+      if (e.status === 'fulfilled') {
+        const ahora = new Date();
+        const proximos = e.value.data
+          .filter((ev) => new Date(ev.endDate) >= ahora)
+          .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || +new Date(a.startDate) - +new Date(b.startDate));
+        setEventos(proximos.slice(0, 3));
       }
+    })();
+    return () => {
+      activo = false;
     };
-    fetchData();
   }, []);
-
-  const heroStats = [
-    { value: "8", label: "Pisos de Experiencias" },
-    { value: "200+", label: "Locales Únicos" },
-    { value: "24/7", label: "Seguridad Garantizada" }
-  ];
 
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
       <RadioPlayer />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          HERO SECTION - Full screen with gradient overlay & glass stats
-         ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={getPublicUrl('elitecc-web//hero%20HD.jpg')}
-            alt="Elite Centro Comercial"
-            fill
-            unoptimized
-            className="object-cover"
-            priority
+      <main id="contenido">
+        {/* Portada: funciona sin foto; si /media/hero HD.jpg existe, se suma como fondo */}
+        <section className="relative overflow-hidden bg-secondary-500 text-white">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+            }}
           />
-          <div className="absolute inset-0 bg-black/50" />
-        </div>
+          <ImagenOpcional
+            src={getPublicUrl('elitecc-web//hero%20HD.jpg')}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+          />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-primary-500" />
 
-        {/* Content */}
-        <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="mb-8 flex justify-center">
-              <Image
-                src={getPublicUrl('elitecc-web//isotipo.png')}
-                alt="Logo Elite"
-                width={100}
-                height={100}
-                unoptimized
-                className="drop-shadow-2xl"
-                priority
-              />
+          <div className="container-modern relative grid items-center gap-10 py-14 sm:py-16 lg:grid-cols-5 lg:gap-14 lg:py-20">
+            <div className="lg:col-span-3">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/70">Cali, Colombia</p>
+              <h1 className="t-display">Centro Comercial Elite</h1>
+              <p className="mt-4 max-w-lectura text-base leading-relaxed text-white/80 sm:text-lg">
+                Tiendas, servicios y eventos en el centro de Cali.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/tiendas" className="btn btn-lg bg-white text-secondary-500 hover:bg-neutral-100">
+                  Ver tiendas
+                  <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href="/eventos" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">
+                  Ver eventos
+                </Link>
+              </div>
             </div>
 
-            <h1 className="text-6xl md:text-8xl lg:text-9xl font-black text-white mb-4 tracking-tighter">
-              elite
-            </h1>
-            <p className="text-xl md:text-2xl lg:text-3xl text-white/80 font-light tracking-[0.3em] uppercase mb-8">
-              Centro Comercial
-            </p>
-
-            <div className="mb-12">
-              <TextGenerateEffect
-                words="Descubre una experiencia de compra única donde la elegancia se encuentra con la innovación"
-                className="text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
-                textColor="text-white/70"
-                duration={0.8}
-              />
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/tiendas"
-                className="group inline-flex items-center gap-3 bg-white text-primary-500 font-bold py-4 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
-                <ShoppingBag size={20} />
-                Explorar Tiendas
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                href="/eventos"
-                className="group inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm text-white font-bold py-4 px-8 rounded-full border border-white/30 hover:bg-white/20 transition-all duration-300 hover:-translate-y-1"
-              >
-                <Calendar size={20} />
-                Ver Eventos
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-
-      </section>
-
-      {/* Stats Bridge Section */}
-      <div className="relative z-20 -mt-12 mb-0">
-        <div className="container-modern">
-          <div className="grid grid-cols-3 gap-3 md:gap-6 max-w-3xl mx-auto">
-            {heroStats.map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 1.2 + i * 0.1 }}
-                className="bg-primary-500 rounded-2xl p-4 md:p-6 text-center shadow-strong"
-              >
-                <div className="text-2xl md:text-4xl font-black mb-1" style={{ color: '#ffffff' }}>{stat.value}</div>
-                <div className="text-[10px] md:text-sm font-medium uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.7)' }}>{stat.label}</div>
-              </motion.div>
-            ))}
+            <nav className="lg:col-span-2" aria-label="Accesos rápidos">
+              <ul className="divide-y divide-white/15 overflow-hidden rounded-xl border border-white/20 bg-white/5">
+                {ACCESOS.map(({ href, texto, detalle, icono: Icono }) => (
+                  <li key={texto}>
+                    <Link href={href} className="group flex min-h-[64px] items-center gap-4 px-4 py-3 transition-colors hover:bg-white/10">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
+                        <Icono size={20} aria-hidden="true" />
+                      </span>
+                      <span className="flex-1">
+                        <span className="block font-medium">{texto}</span>
+                        <span className="block text-sm text-white/65">{detalle}</span>
+                      </span>
+                      <ArrowRight size={16} className="text-white/50 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
+        </section>
+
+        {eventos.length > 0 && (
+          <section className="section" aria-labelledby="titulo-eventos">
+            <div className="container-modern">
+              <div className="mb-6 flex items-end justify-between gap-4">
+                <div>
+                  <p className="t-eyebrow mb-2">Agenda</p>
+                  <h2 id="titulo-eventos" className="t-h2">Próximos eventos</h2>
+                </div>
+                <Link href="/eventos" className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-medium text-secondary-500 hover:underline">
+                  Ver todos <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="grid-cards">
+                {eventos.map((e) => (
+                  <EventCard key={e.id} event={e} isFeatured={e.isFeatured} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {tiendas.length > 0 && (
+          <section className={`section ${eventos.length > 0 ? 'border-t border-neutral-200 bg-neutral-50' : ''}`} aria-labelledby="titulo-tiendas">
+            <div className="container-modern">
+              <div className="mb-6 flex items-end justify-between gap-4">
+                <div>
+                  <p className="t-eyebrow mb-2">Directorio</p>
+                  <h2 id="titulo-tiendas" className="t-h2">Tiendas</h2>
+                </div>
+                <Link href="/tiendas" className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-medium text-secondary-500 hover:underline">
+                  Ver todas <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="grid-cards">
+                {tiendas.map((s) => (
+                  <StoreCard key={s.id} store={s} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <div className={eventos.length > 0 || tiendas.length > 0 ? 'border-t border-neutral-200' : ''}>
+          <FeaturesCarousel />
         </div>
-      </div>
 
-      <div className="bg-white">
-
-        {/* ═══════════════════════════════════════════
-            FEATURES - Bento Grid
-           ═══════════════════════════════════════════ */}
-        <FeaturesCarousel />
-
-        {/* ═══════════════════════════════════════════
-            VIDEO SECTION
-           ═══════════════════════════════════════════ */}
         <VideoSection
           videoSrc={getPublicUrl('elitecc-web//videos/present_paneles_solares%20(1).mp4')}
           posterSrc={getPublicUrl('elitecc-web//hero%20HD.jpg')}
-          title="Vive la Experiencia Elite"
-          description="Sumérgete en la atmósfera única de nuestro centro comercial a través de este recorrido virtual"
-          stats={[
-            { value: "8", label: "Pisos de Experiencias" },
-            { value: "200+", label: "Locales Únicos" },
-            { value: "24/7", label: "Seguridad Garantizada" }
-          ]}
+          title="Conoce Elite"
         />
 
-        {/* ═══════════════════════════════════════════
-            FEATURED EVENTS
-           ═══════════════════════════════════════════ */}
-        <section className="py-24 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-secondary-500/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl" />
+        <div id="visitanos" className="scroll-mt-20">
+          <MapSection />
+        </div>
+      </main>
 
-          <div className="container-modern relative">
-            <motion.div {...fadeInUp} className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 bg-secondary-50 text-secondary-600 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Sparkles size={16} />
-                No te lo pierdas
-              </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
-                Eventos{' '}
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-secondary-500 to-secondary-400">
-                  Destacados
-                </span>
-              </h2>
-              <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
-                Descubre los eventos más emocionantes que tenemos preparados para ti
-              </p>
-            </motion.div>
-
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="spinner w-8 h-8 mx-auto mb-4"></div>
-                <p className="text-neutral-600">Cargando eventos destacados...</p>
-              </div>
-            ) : error ? (
-              <div className="text-center py-12">
-                <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 max-w-md mx-auto">
-                  {error}
-                </div>
-              </div>
-            ) : featuredEvents.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-neutral-600">No hay eventos disponibles en este momento.</p>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                  {featuredEvents.map((event, i) => (
-                    <motion.div
-                      key={event.id}
-                      initial={{ opacity: 0, y: 30 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay: i * 0.1 }}
-                    >
-                      <EventCardComponent event={event} isFeatured={event.isFeatured} />
-                    </motion.div>
-                  ))}
-                </div>
-
-                <motion.div {...fadeInUp} className="text-center">
-                  <Link
-                    href="/eventos"
-                    className="group inline-flex items-center gap-3 bg-secondary-500 hover:bg-secondary-600 text-white font-bold py-4 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-                  >
-                    Ver Todos los Eventos
-                    <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </motion.div>
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════
-            FEATURED STORES
-           ═══════════════════════════════════════════ */}
-        <section className="py-24 bg-neutral-50">
-          <div className="container-modern">
-            <motion.div {...fadeInUp} className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 bg-primary-50 text-primary-600 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <ShoppingBag size={16} />
-                Descubre
-              </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
-                Tiendas{' '}
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-primary-400">
-                  Destacadas
-                </span>
-              </h2>
-              <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
-                Explora nuestras tiendas más populares y descubre productos únicos
-              </p>
-            </motion.div>
-
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="spinner w-8 h-8 mx-auto mb-4"></div>
-                <p className="text-neutral-600">Cargando tiendas destacadas...</p>
-              </div>
-            ) : error ? (
-              <div className="text-center py-12">
-                <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 max-w-md mx-auto">
-                  {error}
-                </div>
-              </div>
-            ) : featuredStores.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-neutral-600">No hay tiendas disponibles en este momento.</p>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                  {featuredStores.slice(0, 3).map((store, i) => (
-                    <motion.div
-                      key={store.id}
-                      initial={{ opacity: 0, y: 30 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay: i * 0.1 }}
-                    >
-                      <StoreCard store={store} />
-                    </motion.div>
-                  ))}
-                </div>
-
-                <motion.div {...fadeInUp} className="text-center">
-                  <Link
-                    href="/tiendas"
-                    className="group inline-flex items-center gap-3 bg-primary-500 hover:bg-primary-600 text-white font-bold py-4 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-                  >
-                    Ver Todas las Tiendas
-                    <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </motion.div>
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════
-            RADIO SECTION
-           ═══════════════════════════════════════════ */}
-        <section className="py-16 bg-gradient-to-r from-primary-500 via-primary-600 to-primary-700 relative overflow-hidden">
-          <div className="container-modern relative">
-            <motion.div
-              {...fadeInUp}
-              className="flex flex-col md:flex-row items-center gap-8 md:gap-12"
-            >
-              <div className="text-white flex-1 text-center md:text-left">
-                <div className="inline-flex items-center gap-2 mb-4">
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                  </span>
-                  <span className="text-sm font-medium uppercase tracking-widest text-white/70">En Vivo</span>
-                </div>
-                <h2 className="text-3xl md:text-4xl font-bold mb-3 flex items-center gap-3 justify-center md:justify-start">
-                  <Radio size={28} />
-                  Elite Radio
-                </h2>
-                <p className="text-white/60 max-w-md">
-                  Escucha la mejor música mientras disfrutas de tu experiencia en el centro comercial
-                </p>
-              </div>
-              <div className="w-full md:flex-1 md:max-w-2xl bg-white/10 backdrop-blur-xl rounded-2xl p-3 border border-white/20 shadow-lg">
-                <iframe
-                  src="https://cloud8.vsgtech.co/cp/widgets/player/single/?p=8072"
-                  height="110"
-                  width="100%"
-                  scrolling="no"
-                  allow="autoplay"
-                  style={{ border: 'none' }}
-                  title="Elite Radio Player"
-                />
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════
-            MAP SECTION
-           ═══════════════════════════════════════════ */}
-        <MapSection />
-
-        {/* ═══════════════════════════════════════════
-            FOOTER
-           ═══════════════════════════════════════════ */}
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 }

@@ -1,550 +1,347 @@
-/* eslint-disable */
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams } from "next/navigation"
-import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Phone, MapPin, Clock, Star, Heart, Share2, Calendar, Users, Mail, X } from "lucide-react"
+import { ArrowLeft, CalendarDays, Clock, MapPin, Users, Mail, Share2, Check, X, CheckCircle2 } from "lucide-react"
 import EventService from "@/services/event.service"
 import type { Event } from "@/services/event.service"
 import { useAuth } from "@/hooks/useAuth"
+import ImagenOpcional from "@/components/ui/ImagenOpcional"
+import EmptyState from "@/components/ui/EmptyState"
+import { EstadoError } from "@/components/ui/estados"
+import { cn } from "@/lib/utils"
+
+const precioTexto = (p: number) =>
+  p === 0 ? "Entrada gratis" : new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(p)
+const fechaLarga = (iso: string) =>
+  new Date(iso).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
 
 export default function EventDetailPage() {
   const params = useParams()
+  const { isAuthenticated } = useAuth()
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [noExiste, setNoExiste] = useState(false)
   const [showRegistrationModal, setShowRegistrationModal] = useState(false)
   const [registrationLoading, setRegistrationLoading] = useState(false)
   const [registrationError, setRegistrationError] = useState<string | null>(null)
   const [registrationSuccess, setRegistrationSuccess] = useState(false)
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: ''
-  })
+  const [formData, setFormData] = useState({ name: "", phone: "", email: "" })
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
-  const { isAuthenticated } = useAuth()
+  const [copiado, setCopiado] = useState(false)
+
+  const slug = params.slug as string
+
+  const cargar = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      setNoExiste(false)
+      setEvent(await EventService.getEventBySlug(slug))
+    } catch (err: any) {
+      console.error("Error fetching event:", err)
+      if (err?.response?.status === 404) setNoExiste(true)
+      else setError("Revisa tu conexión e inténtalo de nuevo.")
+    } finally {
+      setLoading(false)
+    }
+  }, [slug])
 
   useEffect(() => {
-    const fetchEvent = async () => {
-      try {
-        setLoading(true)
-        const slug = params.slug as string
-        const eventData = await EventService.getEventBySlug(slug)
-        setEvent(eventData)
-      } catch (err: any) {
-        console.error("Error fetching event:", err)
-        setError("Error al cargar los detalles del evento.")
-      } finally {
-        setLoading(false)
-      }
-    }
+    if (slug) cargar()
+  }, [slug, cargar])
 
-    if (params.slug) {
-      fetchEvent()
-    }
-  }, [params.slug])
-
-  const getEventImages = (event: Event) => {
-    const images: string[] = [];
-    
-    // Agregar imagen principal si existe
-    if (event.imageUrl) {
-      images.push(event.imageUrl);
-    }
-    
-    // Agregar imágenes adicionales si existen
-    if (event.images && event.images.length > 0) {
-      images.push(...event.images);
-    }
-    
-    // Si no hay imágenes, usar placeholder
-    if (images.length === 0) {
-      images.push(`https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&h=600&fit=crop&crop=center&auto=format&q=80`);
-    }
-    
-    return images;
+  const getEventImages = (e: Event) => {
+    const images: string[] = []
+    if (e.imageUrl) images.push(e.imageUrl)
+    if (e.images && e.images.length > 0) images.push(...e.images)
+    return images
   }
 
-  const getEventImage = (event: Event) => {
-    const images = getEventImages(event);
-    return images[selectedImageIndex] || images[0];
-  }
-
-  const formatPrice = (price: number) => {
-    if (price === 0) return "Gratis";
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0
-    }).format(price);
-  }
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  }
-
-  const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  const isUpcoming = () => {
-    if (!event) return false;
-    const now = new Date();
-    const eventDate = new Date(event.startDate);
-    return eventDate > now;
-  }
-
-  const isUnlimited = () => {
-    return event && (event.capacity === 0 || event.capacity === null);
-  }
-
-  const getCuposPercentage = (registered: number, capacity: number): number => {
-    if (capacity === 0) return 0; // Cupos ilimitados
-    return Math.round((registered / capacity) * 100);
-  }
-
+  const isUpcoming = () => !!event && new Date(event.startDate) > new Date()
+  const isUnlimited = () => !!event && (event.capacity === 0 || event.capacity === null)
+  const getCuposPercentage = (registered: number, capacity: number) =>
+    capacity === 0 ? 0 : Math.round((registered / capacity) * 100)
   const canRegister = () => {
-    if (!event) return false;
-    if (!isUpcoming()) return false;
-    if (isUnlimited()) return true;
-    return event.registeredCount < event.capacity;
+    if (!event || !isUpcoming()) return false
+    if (isUnlimited()) return true
+    return event.registeredCount < event.capacity
   }
 
   const handleRegister = () => {
-    if (!event) return;
-    
+    if (!event) return
     if (!isAuthenticated) {
-      window.location.href = '/login';
-      return;
+      window.location.href = "/login"
+      return
     }
-
-    setShowRegistrationModal(true);
-    setRegistrationError(null);
-    setRegistrationSuccess(false);
-    setFormData({ name: '', phone: '', email: '' });
+    setShowRegistrationModal(true)
+    setRegistrationError(null)
+    setRegistrationSuccess(false)
+    setFormData({ name: "", phone: "", email: "" })
   }
 
   const handleSubmitRegistration = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!event) return;
-
-    setRegistrationLoading(true);
-    setRegistrationError(null);
-
+    e.preventDefault()
+    if (!event) return
+    setRegistrationLoading(true)
+    setRegistrationError(null)
     try {
       await EventService.registerForEvent(event.id, {
         eventId: event.id,
         name: formData.name,
         phone: formData.phone,
-        email: formData.email
-      });
-
-      setRegistrationSuccess(true);
-      setShowRegistrationModal(false);
-      
-      // Recargar los datos del evento para actualizar el conteo
-      const updatedEvent = await EventService.getEventBySlug(event.slug);
-      setEvent(updatedEvent);
+        email: formData.email,
+      })
+      setRegistrationSuccess(true)
+      setShowRegistrationModal(false)
+      const updatedEvent = await EventService.getEventBySlug(event.slug)
+      setEvent(updatedEvent)
     } catch (err: any) {
-      console.error('Error registering for event:', err);
-      setRegistrationError(err.response?.data?.message || 'Error al registrar para el evento');
+      console.error("Error registering for event:", err)
+      setRegistrationError(err.response?.data?.message || "No se pudo completar el registro. Inténtalo de nuevo.")
     } finally {
-      setRegistrationLoading(false);
+      setRegistrationLoading(false)
     }
   }
 
+  const compartir = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: event?.name, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setCopiado(true)
+        setTimeout(() => setCopiado(false), 2000)
+      }
+    } catch {
+      /* cancelado */
+    }
+  }
+
+  const volver = (
+    <Link href="/eventos" className="mb-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900">
+      <ArrowLeft size={16} aria-hidden="true" />
+      Volver a eventos
+    </Link>
+  )
+
   if (loading) {
     return (
-      <main className="min-h-screen bg-neutral-50">
-        <div className="container-modern py-20">
-          <div className="text-center">
-            <div className="spinner w-8 h-8 mx-auto mb-4"></div>
-            <p className="text-neutral-600">Cargando detalles del evento...</p>
-          </div>
-        </div>
-      </main>
+      <div className="container-modern py-10" aria-busy="true">
+        <div className="loading-skeleton mb-6 h-5 w-32" />
+        <div className="loading-skeleton mb-4 h-9 w-2/3" />
+        <div className="loading-skeleton aspect-[16/7] w-full" />
+      </div>
+    )
+  }
+  if (error) {
+    return (
+      <div className="container-modern py-12">
+        {volver}
+        <EstadoError mensaje={error} onReintentar={cargar} />
+      </div>
+    )
+  }
+  if (noExiste || !event) {
+    return (
+      <div className="container-modern py-12">
+        {volver}
+        <EmptyState
+          icon={CalendarDays}
+          title="No encontramos este evento"
+          description="Puede que el enlace esté desactualizado o que el evento ya no esté publicado."
+          action={<Link href="/eventos" className="btn-primary">Ver todos los eventos</Link>}
+        />
+      </div>
     )
   }
 
-  if (error || !event) {
-    return (
-      <main className="min-h-screen bg-neutral-50">
-        <div className="container-modern py-20">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-neutral-900 mb-4">Evento no encontrado</h1>
-            <p className="text-neutral-600 mb-8">{error || "El evento que buscas no existe."}</p>
-            <Link href="/eventos" className="btn-primary">
-              <ArrowLeft size={16} className="mr-2" />
-              Volver a Eventos
-            </Link>
-          </div>
-        </div>
-      </main>
-    )
-  }
+  const imagenes = getEventImages(event)
+  const precio = Number(event.price) || 0
+  const pct = getCuposPercentage(event.registeredCount, event.capacity)
+  const d = new Date(event.startDate)
 
   return (
-    <main className="min-h-screen bg-neutral-50 pt-10 lg:pt-0">
-      {/* Header */}
-      <section className="bg-white border-b border-neutral-100">
-        <div className="container-modern py-6">
-          <Link href="/eventos" className="inline-flex items-center text-neutral-600 hover:text-neutral-900 transition-colors mb-4">
-            <ArrowLeft size={16} className="mr-2" />
-            Volver a Eventos
-          </Link>
-          
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-            <div>
-              <h1 className="text-3xl lg:text-4xl font-bold text-neutral-900 mb-2">
-                {event.name}
-              </h1>
-              <p className="text-lg text-neutral-600">
-                Organizado por {event.organizer}
-              </p>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <button className="p-2 text-neutral-400 hover:text-neutral-600 transition-colors">
-                <Heart size={20} />
-              </button>
-              <button className="p-2 text-neutral-400 hover:text-neutral-600 transition-colors">
-                <Share2 size={20} />
-              </button>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                isUpcoming() 
-                  ? 'bg-success-50 text-success-600' 
-                  : 'bg-neutral-50 text-neutral-600'
-              }`}>
-                {isUpcoming() ? 'Próximo' : 'Pasado'}
-              </span>
-            </div>
+    <>
+      <header className="page-header">
+        <div className="page-header-inner !pb-8">
+          {volver}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={cn("badge", isUpcoming() ? "badge-success" : "bg-neutral-200 text-neutral-700")}>
+              {isUpcoming() ? "Próximo" : "Finalizado"}
+            </span>
+            {event.isFeatured && <span className="badge badge-primary">Destacado</span>}
           </div>
+          <h1 className="t-h1 mt-3">{event.name}</h1>
+          <p className="t-lead mt-2">Organiza {event.organizer}</p>
         </div>
-      </section>
+      </header>
 
-      {/* Contenido Principal */}
-      <section className="py-12">
-        <div className="container-modern">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            {/* Columna Principal */}
-            <div className="lg:col-span-2">
-              {/* Galería de Imágenes */}
-              <div className="mb-8">
-                {/* Imagen Principal */}
-                <div className="relative overflow-hidden rounded-3xl mb-4">
-                  <Image
-                    src={getEventImage(event)}
-                    alt={event.name}
-                    width={800}
-                    height={500}
-                    className="w-full h-[28rem] object-cover"
-                  />
-                  {event.isFeatured && (
-                    <div className="absolute top-4 left-4 bg-accent-yellow text-neutral-900 px-3 py-1 rounded-2xl text-sm font-semibold">
-                      <Star size={14} className="inline mr-1" />
-                      Destacado
+      <section className="section">
+        <div className="container-modern grid gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="space-y-8 lg:col-span-2">
+            {/* Imagen o, si aún no hay, bloque con la fecha */}
+            <div>
+              <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl bg-secondary-500">
+                <div className="text-center text-white" aria-hidden="true">
+                  <p className="text-6xl font-semibold leading-none">{d.getDate()}</p>
+                  <p className="mt-2 uppercase tracking-widest text-white/75">
+                    {d.toLocaleDateString("es-CO", { month: "long", year: "numeric" })}
+                  </p>
+                </div>
+                <ImagenOpcional src={imagenes[selectedImageIndex]} alt={event.name} className="absolute inset-0 h-full w-full object-cover" />
+              </div>
+              {imagenes.length > 1 && (
+                <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {imagenes.map((img, i) => (
+                    <li key={img + i}>
+                      <button
+                        onClick={() => setSelectedImageIndex(i)}
+                        aria-label={`Ver imagen ${i + 1}`}
+                        aria-current={i === selectedImageIndex}
+                        className={cn(
+                          "h-16 w-24 overflow-hidden rounded-lg border-2 bg-neutral-100",
+                          i === selectedImageIndex ? "border-secondary-500" : "border-transparent hover:border-neutral-300"
+                        )}
+                      >
+                        <ImagenOpcional src={img} alt="" className="h-full w-full object-cover" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <section>
+              <h2 className="t-h2 mb-3">Sobre el evento</h2>
+              <div className="max-w-lectura space-y-4 leading-relaxed text-neutral-700">
+                <p>{event.description}</p>
+                {event.longDescription && <p>{event.longDescription}</p>}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="t-h2 mb-4">Datos del evento</h2>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { i: CalendarDays, t: "Fecha", v: fechaLarga(event.startDate) },
+                  { i: Clock, t: "Horario", v: `${hora(event.startDate)} – ${hora(event.endDate)}` },
+                  { i: MapPin, t: "Lugar", v: event.location },
+                  { i: Users, t: "Cupos", v: isUnlimited() ? "Sin límite de cupos" : `${event.registeredCount} de ${event.capacity} inscritos` },
+                ].map(({ i: Icono, t, v }) => (
+                  <div key={t} className="flex gap-3 rounded-xl border border-neutral-200 p-4">
+                    <Icono size={20} className="mt-0.5 text-neutral-400" aria-hidden="true" />
+                    <div>
+                      <dt className="text-sm text-neutral-500">{t}</dt>
+                      <dd className="font-medium text-neutral-900">{v}</dd>
                     </div>
-                  )}
-                  <div className="absolute top-4 right-4 bg-secondary-500 text-white px-3 py-1 rounded-2xl text-sm font-semibold">
-                    {formatPrice(event.price)}
+                  </div>
+                ))}
+              </dl>
+
+              {!isUnlimited() && (
+                <div className="mt-5">
+                  <div className="mb-1.5 flex justify-between text-sm text-neutral-600">
+                    <span>Ocupación</span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-neutral-200" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-2 rounded-full bg-secondary-500" style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
                 </div>
+              )}
+            </section>
+          </div>
 
-                {/* Miniaturas de Imágenes */}
-                {getEventImages(event).length > 1 && (
-                  <div className="flex gap-3 overflow-x-auto pb-2">
-                    {getEventImages(event).map((image, index) => (
-                      <button
-                        key={index}
-                        onClick={() => setSelectedImageIndex(index)}
-                        className={`flex-shrink-0 relative overflow-hidden rounded-xl transition-all ${
-                          selectedImageIndex === index 
-                            ? 'ring-2 ring-primary-500' 
-                            : 'ring-1 ring-neutral-200 hover:ring-primary-300'
-                        }`}
-                      >
-                        <Image
-                          src={image}
-                          alt={`${event.name} - Imagen ${index + 1}`}
-                          width={120}
-                          height={80}
-                          className="w-28 h-20 object-cover"
-                        />
-                        {selectedImageIndex === index && (
-                          <div className="absolute inset-0 bg-primary-500/20 flex items-center justify-center">
-                            <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
-                          </div>
-                        )}
-                      </button>
-                    ))}
+          <aside className="lg:col-span-1">
+            <div className="space-y-4 lg:sticky lg:top-24">
+              <div className="card p-5 hover:shadow-soft">
+                <h2 className="t-h3 mb-4">Inscripción</h2>
+                <dl className="mb-5 space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-neutral-600">Precio</dt>
+                    <dd className="font-semibold">{precioTexto(precio)}</dd>
                   </div>
-                )}
-              </div>
+                  <div className="flex justify-between">
+                    <dt className="text-neutral-600">Cupos disponibles</dt>
+                    <dd className="font-semibold">{isUnlimited() ? "Sin límite" : Math.max(event.capacity - event.registeredCount, 0)}</dd>
+                  </div>
+                </dl>
 
-              {/* Descripción */}
-              <div className="bg-white rounded-3xl p-8 mb-8">
-                <h2 className="text-2xl font-bold text-neutral-900 mb-4">Descripción</h2>
-                <p className="text-neutral-600 leading-relaxed mb-6">
-                  {event.description}
-                </p>
-                {event.longDescription && (
-                  <p className="text-neutral-600 leading-relaxed">
-                    {event.longDescription}
+                {precio > 0 && (
+                  <p className="mb-5 rounded-lg bg-neutral-50 p-3 text-sm text-neutral-600">
+                    Para eventos con costo, comunícate directamente con el organizador.
+                    {event.contactEmail && <span className="mt-1 block font-medium text-neutral-800">{event.contactEmail}</span>}
                   </p>
                 )}
-              </div>
 
-              {/* Información Detallada */}
-              <div className="bg-white rounded-3xl p-8">
-                <h2 className="text-2xl font-bold text-neutral-900 mb-6">Información del Evento</h2>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex items-center gap-3">
-                    <Calendar size={20} className="text-primary-500" />
-                    <div>
-                      <p className="text-sm text-neutral-500">Fecha</p>
-                      <p className="font-medium text-neutral-900">{formatDate(event.startDate)}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <Clock size={20} className="text-primary-500" />
-                    <div>
-                      <p className="text-sm text-neutral-500">Horario</p>
-                      <p className="font-medium text-neutral-900">
-                        {formatTime(event.startDate)} - {formatTime(event.endDate)}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <MapPin size={20} className="text-primary-500" />
-                    <div>
-                      <p className="text-sm text-neutral-500">Ubicación</p>
-                      <p className="font-medium text-neutral-900">{event.location}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <Users size={20} className="text-primary-500" />
-                    <div>
-                      <p className="text-sm text-neutral-500">Capacidad</p>
-                      <p className="font-medium text-neutral-900">
-                        {isUnlimited() 
-                          ? 'Ilimitado' 
-                          : `${event.registeredCount} / ${event.capacity} inscritos`
-                        }
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Barra de progreso de cupos */}
-                {!isUnlimited() && (
-                  <div className="mt-6">
-                    <div className="flex justify-between text-sm text-neutral-600 mb-2">
-                      <span>Cupos disponibles</span>
-                      <span>{getCuposPercentage(event.registeredCount, event.capacity)}% ocupado</span>
-                    </div>
-                    <div className="w-full bg-neutral-200 rounded-full h-3">
-                      <div 
-                        className={`h-3 rounded-full transition-all ${
-                          getCuposPercentage(event.registeredCount, event.capacity) > 80 
-                            ? 'bg-error' 
-                            : getCuposPercentage(event.registeredCount, event.capacity) > 50 
-                              ? 'bg-warning' 
-                              : 'bg-success'
-                        }`}
-                        style={{ width: `${getCuposPercentage(event.registeredCount, event.capacity)}%` }}
-                      ></div>
-                    </div>
-                  </div>
+                <button onClick={handleRegister} disabled={!canRegister()} className="btn-primary btn-block">
+                  {canRegister() ? "Inscribirme" : isUpcoming() ? "Cupos agotados" : "Evento finalizado"}
+                </button>
+                {!isAuthenticated && canRegister() && (
+                  <p className="mt-2 text-center text-xs text-neutral-500">Necesitas iniciar sesión para inscribirte.</p>
                 )}
-              </div>
-            </div>
-
-            {/* Sidebar */}
-            <div className="lg:col-span-1">
-              {/* Card de Registro */}
-              <div className="bg-white rounded-3xl p-6 mb-6 sticky top-6">
-                <h3 className="text-xl font-bold text-neutral-900 mb-4">Registrarse</h3>
-                
-                <div className="space-y-4 mb-6">
-                  <div className="flex justify-between">
-                    <span className="text-neutral-600">Precio:</span>
-                    <span className="font-bold text-success-600">{formatPrice(event.price)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-neutral-600">Cupos disponibles:</span>
-                    <span className="font-medium">
-                      {isUnlimited() 
-                        ? 'Ilimitado' 
-                        : event.capacity - event.registeredCount
-                      }
-                    </span>
-                  </div>
-                </div>
-
-                {event.price > 0 && (
-                  <div className="bg-neutral-50 rounded-xl p-4 mb-6">
-                    <h4 className="font-semibold text-neutral-900 mb-2">Información de Pago</h4>
-                    <p className="text-sm text-neutral-600 mb-3">
-                      Para eventos con costo, contacta directamente con el organizador.
-                    </p>
-                    {event.contactEmail && (
-                      <div className="flex items-center gap-2 text-sm">
-                        <Mail size={16} className="text-primary-500" />
-                        <span>{event.contactEmail}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <button
-                  onClick={handleRegister}
-                  disabled={!canRegister()}
-                  className={`w-full py-3 px-6 rounded-2xl font-semibold transition-all ${
-                    !canRegister()
-                      ? 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
-                      : 'bg-primary-500 text-white hover:bg-primary-600'
-                  }`}
-                >
-                  {canRegister() ? 'Registrarse' : 'Evento Pasado'}
+                <button onClick={compartir} className="btn-outline btn-block mt-3">
+                  {copiado ? <Check size={20} aria-hidden="true" /> : <Share2 size={20} aria-hidden="true" />}
+                  {copiado ? "Enlace copiado" : "Compartir"}
                 </button>
               </div>
 
-              {/* Información de Contacto */}
-              <div className="bg-white rounded-3xl p-6">
-                <h3 className="text-xl font-bold text-neutral-900 mb-4">Organizador</h3>
-                <p className="text-neutral-600 mb-4">{event.organizer}</p>
-                
+              <div className="card p-5 hover:shadow-soft">
+                <h2 className="t-h3 mb-2">Organizador</h2>
+                <p className="text-sm text-neutral-700">{event.organizer}</p>
                 {event.contactEmail && (
-                  <div className="flex items-center gap-3 text-sm">
-                    <Mail size={16} className="text-primary-500" />
-                    <span className="text-neutral-600">{event.contactEmail}</span>
-                  </div>
+                  <a href={`mailto:${event.contactEmail}`} className="mt-2 inline-flex min-h-[44px] items-center gap-2 break-all text-sm text-secondary-500 hover:underline">
+                    <Mail size={16} aria-hidden="true" />
+                    {event.contactEmail}
+                  </a>
                 )}
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
-      {/* Modal de Registro */}
       {showRegistrationModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-2xl font-bold text-neutral-900">
-                Registrarse para: {event?.name}
-              </h3>
-              <button
-                onClick={() => setShowRegistrationModal(false)}
-                className="p-2 text-neutral-400 hover:text-neutral-600 transition-colors"
-              >
-                <X size={20} />
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-inscripcion">
+          <div className="modal-content p-6">
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <h2 id="titulo-inscripcion" className="t-h2 !text-xl">Inscripción: {event.name}</h2>
+              <button onClick={() => setShowRegistrationModal(false)} aria-label="Cerrar" className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100">
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            {registrationError && (
-              <div className="bg-error/10 text-error p-4 rounded-xl border border-error/20 mb-6">
-                {registrationError}
-              </div>
-            )}
+            {registrationError && <div role="alert" className="alert alert-error mb-4">{registrationError}</div>}
 
             <form onSubmit={handleSubmitRegistration} className="space-y-4">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-neutral-700 mb-2">
-                  Nombre completo *
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 border border-neutral-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="Tu nombre completo"
-                />
+              <div className="form-group">
+                <label htmlFor="name" className="form-label">Nombre completo</label>
+                <input id="name" type="text" required autoComplete="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="input" />
+              </div>
+              <div className="form-group">
+                <label htmlFor="phone" className="form-label">Teléfono</label>
+                <input id="phone" type="tel" required autoComplete="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="input" />
+              </div>
+              <div className="form-group">
+                <label htmlFor="email" className="form-label">Correo electrónico <span className="font-normal text-neutral-500">(opcional)</span></label>
+                <input id="email" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="input" />
               </div>
 
-              <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-neutral-700 mb-2">
-                  Teléfono *
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  required
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-4 py-3 border border-neutral-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="+57 300 123 4567"
-                />
-              </div>
+              <dl className="space-y-1.5 rounded-lg bg-neutral-50 p-4 text-sm">
+                <div className="flex justify-between gap-4"><dt className="text-neutral-500">Fecha</dt><dd className="text-right">{fechaLarga(event.startDate)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-neutral-500">Hora</dt><dd>{hora(event.startDate)} – {hora(event.endDate)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-neutral-500">Lugar</dt><dd className="text-right">{event.location}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-neutral-500">Precio</dt><dd className="font-semibold">{precioTexto(precio)}</dd></div>
+              </dl>
 
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-2">
-                  Email (opcional)
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 border border-neutral-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="tu@email.com"
-                />
-              </div>
-
-              <div className="bg-neutral-50 rounded-xl p-4 mb-6">
-                <h4 className="font-semibold text-neutral-900 mb-2">Información del Evento</h4>
-                <div className="space-y-2 text-sm text-neutral-600">
-                  <div className="flex justify-between">
-                    <span>Fecha:</span>
-                    <span>{event && formatDate(event.startDate)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Hora:</span>
-                    <span>{event && `${formatTime(event.startDate)} - ${formatTime(event.endDate)}`}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Lugar:</span>
-                    <span>{event?.location}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Precio:</span>
-                    <span className="font-bold text-success-600">{event && formatPrice(event.price)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowRegistrationModal(false)}
-                  className="flex-1 py-3 px-6 border border-neutral-200 text-neutral-700 rounded-2xl font-semibold hover:bg-neutral-50 transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={registrationLoading}
-                  className="flex-1 py-3 px-6 bg-primary-500 text-white rounded-2xl font-semibold hover:bg-primary-600 transition-colors disabled:bg-neutral-200 disabled:text-neutral-500"
-                >
-                  {registrationLoading ? 'Registrando...' : 'Confirmar Registro'}
+              <div className="flex gap-3 pt-1">
+                <button type="button" onClick={() => setShowRegistrationModal(false)} className="btn-outline flex-1">Cancelar</button>
+                <button type="submit" disabled={registrationLoading} className="btn-primary flex-1">
+                  {registrationLoading ? "Enviando…" : "Confirmar"}
                 </button>
               </div>
             </form>
@@ -552,28 +349,18 @@ export default function EventDetailPage() {
         </div>
       )}
 
-      {/* Modal de Éxito */}
       {registrationSuccess && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center">
-            <div className="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <div className="w-8 h-8 bg-success-500 rounded-full"></div>
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-exito">
+          <div className="modal-content p-6 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600">
+              <CheckCircle2 size={24} aria-hidden="true" />
             </div>
-            <h3 className="text-2xl font-bold text-neutral-900 mb-4">
-              ¡Registro Exitoso!
-            </h3>
-            <p className="text-neutral-600 mb-6">
-              Te hemos enviado un email de confirmación con los detalles del evento y tu código de registro único.
-            </p>
-            <button
-              onClick={() => setRegistrationSuccess(false)}
-              className="w-full py-3 px-6 bg-primary-500 text-white rounded-2xl font-semibold hover:bg-primary-600 transition-colors"
-            >
-              Entendido
-            </button>
+            <h2 id="titulo-exito" className="t-h2 !text-xl mb-2">Inscripción registrada</h2>
+            <p className="t-small mb-6">Te enviamos un correo de confirmación con los detalles del evento y tu código de registro.</p>
+            <button onClick={() => setRegistrationSuccess(false)} className="btn-primary btn-block">Entendido</button>
           </div>
         </div>
       )}
-    </main>
+    </>
   )
-} 
+}

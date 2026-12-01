@@ -1,20 +1,8 @@
-'use client';
-
-import { usePathname } from 'next/navigation';
-
 interface HomePageWrapperProps {
   children: React.ReactNode;
 }
 
+/** Contenedor principal de las páginas públicas. La barra de navegación es sticky, no necesita relleno. */
 export default function HomePageWrapper({ children }: HomePageWrapperProps) {
-  const pathname = usePathname();
-  
-  // Solo aplicar padding si NO estamos en la página home
-  const shouldApplyPadding = pathname !== '/';
-
-  return (
-    <main className={shouldApplyPadding ? "pt-[20px] lg:pt-20" : ""}>
-      {children}
-    </main>
-  );
-} 
+  return <main id="contenido" className="min-h-[60vh]">{children}</main>;
+}

@@ -1,152 +1,83 @@
-/* eslint-disable */
-
 import Link from "next/link"
-import { MapPin, Clock, Phone, Star, Heart, Share2 } from "lucide-react"
+import { Clock, Phone, Store as StoreIcon, ConciergeBell, ArrowUpRight } from "lucide-react"
 import type { Store } from "@/services/store.service"
+import ImagenOpcional from "@/components/ui/ImagenOpcional"
 
 interface StoreCardProps {
   store: Store
   isFeatured?: boolean
 }
 
+const DIAS: Record<number, string[]> = {
+  0: ["sunday", "domingo"],
+  1: ["monday", "lunes"],
+  2: ["tuesday", "martes"],
+  3: ["wednesday", "miércoles", "miercoles"],
+  4: ["thursday", "jueves"],
+  5: ["friday", "viernes"],
+  6: ["saturday", "sábado", "sabado"],
+}
+
+/** Horario de hoy según el calendario de la tienda; si no hay datos, no se muestra nada. */
+function horarioDeHoy(store: Store): string | null {
+  if (!Array.isArray(store.schedule)) return null
+  const hoy = store.schedule.find((d) => DIAS[new Date().getDay()].includes(String(d.day).toLowerCase()))
+  if (!hoy) return null
+  return hoy.isOpen ? `Hoy ${hoy.openTime} – ${hoy.closeTime}` : "Cerrado hoy"
+}
+
 export default function StoreCard({ store, isFeatured = false }: StoreCardProps) {
-  // Función para obtener una imagen de placeholder para las tiendas
-  const getStoreImage = (store: Store) => {
-    if (store.images && store.images.length > 0) {
-      // Limpiar URL si tiene comillas dobles extra
-      const cleanUrl = store.images[0].replace(/^"|"$/g, '');
-      if (cleanUrl && cleanUrl.startsWith('http')) {
-        return cleanUrl;
-      }
-    }
-    // Si no hay imágenes válidas, usar placeholder
-    return `https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop&crop=center&auto=format&q=80`;
-  };
-
-  // Generar datos adicionales para las tiendas basados en datos reales
-  const getStoreDetails = (store: Store) => {
-    const idString = store.id.toString();
-    const hash = parseInt(idString.substring(0, 8), 16);
-    
-    // Usar datos reales de la tienda
-    const phone = store.phone || `+57 300 ${100 + (hash % 900)} ${1000 + (hash % 9000)}`;
-    const location = store.storeNumber || (store.floor ? `Nivel ${store.floor}, Local ${store.storeNumber}` : `Local ${store.storeNumber}`);
-    
-    // Determinar si está abierto basado en el schedule
-    let isOpen = false;
-    let hours = "Horario no disponible";
-    
-    if (store.schedule && Array.isArray(store.schedule)) {
-      // Obtener el día actual
-      const today = new Date().getDay(); // 0 = domingo, 1 = lunes, etc.
-      const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-      const todayName = dayNames[today];
-      
-      const todaySchedule = store.schedule.find((day: any) => day.day === todayName);
-      
-      if (todaySchedule) {
-        if (todaySchedule.isOpen) {
-          isOpen = true;
-          hours = `${todaySchedule.openTime} - ${todaySchedule.closeTime}`;
-        } else {
-          hours = "Cerrado hoy";
-        }
-      } else {
-        // Si no encuentra el día, mostrar horario general
-        const openDays = store.schedule.filter((day: any) => day.isOpen);
-        if (openDays.length > 0) {
-          hours = `${openDays[0].openTime} - ${openDays[0].closeTime}`;
-        }
-      }
-    }
-    
-    return {
-      rating: 4 + (hash % 2) * 0.5,
-      reviews: 50 + (hash % 100),
-      isOpen: isOpen,
-      phone: phone,
-      location: location,
-      hours: hours,
-      description: store.description || "Tienda especializada en productos de calidad para satisfacer todas tus necesidades."
-    };
-  };
-
-  const details = getStoreDetails(store);
+  const imagen = store.images?.[0]?.replace(/^"|"$/g, "")
+  const horario = horarioDeHoy(store)
+  const Icono = store.isService ? ConciergeBell : StoreIcon
+  const destino = store.isService ? `/servicios/${store.id}` : `/tiendas/${store.id}`
 
   return (
-    <div className="store-card group">
-      <div className="relative overflow-hidden">
-        <img
-          src={getStoreImage(store)}
-          alt={store.name}
-          loading="lazy"
-          className="store-image group-hover:scale-105"
+    <article className="card group relative flex h-full flex-col">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-neutral-100">
+        <Icono size={32} className="text-neutral-300" aria-hidden="true" />
+        <ImagenOpcional
+          src={imagen}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
-        {isFeatured && (
-          <div className="absolute top-4 left-4 bg-accent-yellow text-neutral-900 px-3 py-1 rounded-2xl text-sm font-semibold">
-            <Star size={14} className="inline mr-1" />
-          </div>
-        )}
-        <div className="absolute top-4 right-4 bg-secondary-500 text-white px-3 py-1 rounded-2xl text-sm font-semibold">
+        <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold text-neutral-800 shadow-soft">
           Local {store.storeNumber}
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </span>
+        {isFeatured && (
+          <span className="absolute right-3 top-3 rounded-md bg-primary-500 px-2 py-1 text-xs font-semibold text-white">
+            Destacada
+          </span>
+        )}
       </div>
-      <div className="card-body">
-        <div className="flex justify-between items-start mb-3">
-          <h3 className="text-xl font-semibold text-neutral-900 line-clamp-2 min-h-[3rem] flex-1">
-            {store.name}
-          </h3>
-        </div>
-        
-        <p className="text-neutral-600 mb-4 leading-relaxed line-clamp-2">
-          {details.description}
-        </p>
-        
-        <div className="space-y-3 mb-4">
-          <div className="flex items-center gap-2 text-sm text-neutral-500">
-            <Clock size={16} />
-            <span>{details.hours}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-neutral-500">
-            <Phone size={16} />
-            <span>{details.phone}</span>
-          </div>
-          {/*
-          <div className="flex items-center gap-2 text-sm">
-            <div className="flex items-center gap-1">
-              <Star size={16} className="text-accent-yellow fill-current" />
-              <span className="font-medium text-neutral-900">{details.rating}</span>
-              <span className="text-neutral-500">({details.reviews})</span>
-            </div>
-            <span className={`px-2 py-1 rounded-2xl text-xs font-medium ${
-              details.isOpen 
-                ? 'bg-success-50 text-success-600' 
-                : 'bg-error-50 text-error-600'
-            }`}>
-              {details.isOpen ? 'Abierto' : 'Cerrado'}
-            </span>
-          </div>
-          */}
-        </div>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <button className="p-2 text-neutral-400 hover:text-neutral-600 transition-colors">
-              <Heart size={16} />
-            </button>
-            <button className="p-2 text-neutral-400 hover:text-neutral-600 transition-colors">
-              <Share2 size={16} />
-            </button>
-          </div>
-          <Link
-            href={`/tiendas/${store.id}`}
-            className="btn-outline btn-sm"
-          >
-            Ver Detalles
+      <div className="card-body flex flex-1 flex-col">
+        <h3 className="t-h3 line-clamp-2 text-neutral-900">
+          <Link href={destino} className="after:absolute after:inset-0 after:content-['']">
+            {store.name}
           </Link>
-        </div>
+        </h3>
+        {store.description && <p className="t-small mt-1.5 line-clamp-2">{store.description}</p>}
+
+        <ul className="mt-auto space-y-1.5 pt-4 text-sm text-neutral-600">
+          {horario && (
+            <li className="flex items-center gap-2">
+              <Clock size={16} className="text-neutral-400" aria-hidden="true" />
+              {horario}
+            </li>
+          )}
+          {store.phone && (
+            <li className="flex items-center gap-2">
+              <Phone size={16} className="text-neutral-400" aria-hidden="true" />
+              {store.phone}
+            </li>
+          )}
+        </ul>
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-secondary-500 group-hover:underline">
+          Ver detalles
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </span>
       </div>
-    </div>
-  );
-} 
+    </article>
+  )
+}

@@ -1,75 +1,52 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Radio, X, ChevronUp, ChevronDown } from 'lucide-react';
+import { useState } from "react";
+import { Radio, X } from "lucide-react";
 
+/** Reproductor flotante de Elite Radio. Empieza cerrado para no tapar el contenido, sobre todo en móvil. */
 export function RadioPlayer() {
-  const [isExpanded, setIsExpanded] = useState(true);
-  const [isVisible, setIsVisible] = useState(true);
+  const [abierto, setAbierto] = useState(false);
 
-  if (!isVisible) {
+  if (!abierto) {
     return (
       <button
-        onClick={() => { setIsVisible(true); setIsExpanded(true); }}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-14 h-14 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 group"
-        title="Abrir Elite Radio"
+        onClick={() => setAbierto(true)}
+        className="fixed bottom-4 right-4 z-50 flex h-12 items-center gap-2 rounded-full bg-secondary-500 px-4 text-sm font-medium text-white shadow-medium transition-colors hover:bg-secondary-900"
+        aria-label="Abrir Elite Radio"
       >
-        <Radio size={22} className="group-hover:animate-pulse" />
-        <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+        <Radio size={20} aria-hidden="true" />
+        Elite Radio
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-w-sm transition-all duration-300">
-      <div className="bg-white rounded-2xl shadow-strong border border-neutral-100 overflow-hidden">
-        {/* Header mínimo: solo controles */}
-        <div
-          className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-primary-500 to-primary-600 cursor-pointer"
-          onClick={() => setIsExpanded(!isExpanded)}
-        >
-          <div className="flex items-center gap-2 text-white">
-            {/* Sound bars animadas */}
-            <div className="flex items-end gap-[3px] h-3.5">
-              <div className="soundbar" />
-              <div className="soundbar" />
-              <div className="soundbar" />
-              <div className="soundbar" />
-            </div>
-            <span className="text-xs font-bold">Elite Radio</span>
-            <span className="relative flex h-2 w-2 ml-1">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+    <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm" role="region" aria-label="Elite Radio">
+      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-strong">
+        <div className="flex items-center justify-between bg-secondary-500 py-1 pl-4 pr-1 text-white">
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <span className="flex h-3.5 items-end gap-[3px]" aria-hidden="true">
+              <span className="soundbar" /><span className="soundbar" /><span className="soundbar" /><span className="soundbar" />
             </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }}
-              className="p-1 text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10"
-            >
-              {isExpanded ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); setIsVisible(false); }}
-              className="p-1 text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10"
-            >
-              <X size={14} />
-            </button>
-          </div>
+            Elite Radio
+          </span>
+          <button
+            onClick={() => setAbierto(false)}
+            aria-label="Cerrar reproductor"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
         </div>
-
-        {/* El iframe maneja todo: sonando ahora, título, controles */}
-        {isExpanded && (
-          <iframe
-            src="https://cloud8.vsgtech.co/cp/widgets/player/single/?p=8072"
-            height="110"
-            width="100%"
-            scrolling="no"
-            allow="autoplay"
-            style={{ border: 'none', display: 'block' }}
-            title="Elite Radio Player"
-          />
-        )}
+        <iframe
+          src="https://cloud8.vsgtech.co/cp/widgets/player/single/?p=8072"
+          height="110"
+          width="100%"
+          scrolling="no"
+          allow="autoplay"
+          style={{ border: "none", display: "block" }}
+          title="Reproductor de Elite Radio"
+        />
       </div>
     </div>
   );

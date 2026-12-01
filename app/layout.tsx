@@ -1,14 +1,15 @@
 // app/layout.tsx - ACTUALIZACIÓN con AuthProvider
 import type React from "react"
 import "./globals.css"
-import { Poppins } from "next/font/google"
+import { Figtree } from "next/font/google"
 import type { Metadata } from "next"
 import { AuthProvider } from "@/contexts/AuthContext"
 import { ThemeProvider } from "@/components/theme-provider"
 
-const poppins = Poppins({
+// Figtree: sans humanista de formas abiertas, legible en pantallas pequeñas y con buena cobertura del español.
+const fuente = Figtree({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
 })
 
@@ -19,12 +20,12 @@ const getBaseUrl = () => {
 }
 
 export const metadata: Metadata = {
-  title: "elite Cali Centro Comercial",
-  description: "Descubre una experiencia de compra única donde la elegancia se encuentra con la innovación",
+  title: "Centro Comercial Elite | Cali",
+  description: "Tiendas, servicios y eventos del Centro Comercial Elite, en Cali, Colombia.",
   keywords: ["centro comercial", "cali", "elite", "shopping", "tiendas", "servicios"],
-  authors: [{ name: "elite Centro Comercial" }],
-  creator: "elite Centro Comercial",
-  publisher: "elite Centro Comercial",
+  authors: [{ name: "Centro Comercial Elite | Cali" }],
+  creator: "Centro Comercial Elite | Cali",
+  publisher: "Centro Comercial Elite | Cali",
   formatDetection: {
     email: false,
     address: false,
@@ -35,8 +36,8 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: "elite Centro Comercial",
-    description: "Descubre una experiencia de compra única donde la elegancia se encuentra con la innovación",
+    title: "Centro Comercial Elite | Cali",
+    description: "Tiendas, servicios y eventos del Centro Comercial Elite, en Cali, Colombia.",
     url: getBaseUrl(),
     siteName: 'elite Centro Comercial',
     locale: 'es_CO',
@@ -44,8 +45,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "elite Centro Comercial",
-    description: "Descubre una experiencia de compra única donde la elegancia se encuentra con la innovación",
+    title: "Centro Comercial Elite | Cali",
+    description: "Tiendas, servicios y eventos del Centro Comercial Elite, en Cali, Colombia.",
   },
 }
 
@@ -62,7 +63,7 @@ export default function RootLayout({
         <meta httpEquiv="X-XSS-Protection" content="1; mode=block" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
       </head>
-      <body className={poppins.className}>
+      <body className={`${fuente.variable} font-sans`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

@@ -1,5 +1,6 @@
 // components/ui/EmptyState.tsx
-import { LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 interface EmptyStateProps {
   icon?: LucideIcon
@@ -9,29 +10,23 @@ interface EmptyStateProps {
   className?: string
 }
 
-export default function EmptyState({ 
-  icon: Icon, 
-  title, 
-  description, 
-  action,
-  className = ''
-}: EmptyStateProps) {
+/** Estado vacío estándar: icono, un título, un mensaje útil y, si tiene sentido, una acción. */
+export default function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <div className={`text-center py-12 ${className}`}>
+    <div
+      className={cn(
+        'mx-auto flex max-w-md flex-col items-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-6 py-12 text-center',
+        className
+      )}
+    >
       {Icon && (
-        <div className="mx-auto h-12 w-12 text-neutral-400 mb-4">
-          <Icon size={48} />
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-neutral-500 shadow-soft ring-1 ring-neutral-200">
+          <Icon size={24} aria-hidden="true" />
         </div>
       )}
-      <h3 className="text-lg font-semibold text-neutral-900 mb-2">{title}</h3>
-      {description && (
-        <p className="text-neutral-600 mb-6 max-w-sm mx-auto">{description}</p>
-      )}
-      {action && (
-        <div className="flex justify-center">
-          {action}
-        </div>
-      )}
+      <h3 className="t-h3 text-neutral-900">{title}</h3>
+      {description && <p className="t-small mt-1.5 max-w-sm">{description}</p>}
+      {action && <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>
   )
 }
