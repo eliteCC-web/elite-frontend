@@ -86,7 +86,7 @@ const StoreService = {
           name: "JOYERÍA Y COMPRAVENTA LA DINASTÍA",
           phone: "1111111111",
           description: "Nos dedicamos a la venta de joyas de oro de 18 kilates, también compramos tus joyas y hacemos empeños por ellas también una de la cosas que más nos identifica es que manejamos garantía de la calidad del producto y del peso comprobando que nuestras joyas son de 18 kilates y donde al mismo tiempo recibes una excelente atención a la hora de consultar por una joya.",
-          images: ["https://pmulriauzstmyeslfvpn.supabase.co/storage/v1/object/public/elitecc-web/store-images/1750819665937-ez2bdhjczca.jpeg"],
+          images: ["/media/store-images/1750819665937-ez2bdhjczca.jpeg"],
           schedule: [
             {
               day: "monday",
@@ -163,7 +163,7 @@ const StoreService = {
           name: "JOYERÍA Y COMPRAVENTA LA DINASTÍA",
           phone: "1111111111",
           description: "Nos dedicamos a la venta de joyas de oro de 18 kilates, también compramos tus joyas y hacemos empeños por ellas también una de la cosas que más nos identifica es que manejamos garantía de la calidad del producto y del peso comprobando que nuestras joyas son de 18 kilates y donde al mismo tiempo recibes una excelente atención a la hora de consultar por una joya.",
-          images: ["https://pmulriauzstmyeslfvpn.supabase.co/storage/v1/object/public/elitecc-web/store-images/1750819665937-ez2bdhjczca.jpeg"],
+          images: ["/media/store-images/1750819665937-ez2bdhjczca.jpeg"],
           schedule: [
             {
               day: "monday",

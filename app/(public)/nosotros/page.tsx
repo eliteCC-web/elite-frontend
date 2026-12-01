@@ -136,7 +136,7 @@ export default function NosotrosPage() {
               <div className="relative">
                 <div className="relative overflow-hidden rounded-3xl shadow-strong">
                   <Image
-                    src="https://pmulriauzstmyeslfvpn.supabase.co/storage/v1/object/public/elitecc-web//gerencia.jpg"
+                    src="/media/gerencia.jpg"
                     alt="Ángela Agudelo - Administradora"
                     width={400}
                     height={600}

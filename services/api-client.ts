@@ -1,14 +1,13 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://elite-backend-production.up.railway.app/api',
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://elite-web-api-production.up.railway.app/api',
   headers: {
     'Content-Type': 'application/json',
   },
   withCredentials: true,
 });
 
-console.log('API Client configured with baseURL:', process.env.NEXT_PUBLIC_API_URL || 'https://elite-backend-production.up.railway.app/api');
 
 // Interceptor para añadir el token de autenticación en cada petición
 apiClient.interceptors.request.use(
@@ -16,9 +15,7 @@ apiClient.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log('Request with token:', config.url);
     } else {
-      console.log('Request without token:', config.url);
     }
     return config;
   },
@@ -31,7 +28,6 @@ apiClient.interceptors.request.use(
 // Interceptor para manejar errores de autenticación
 apiClient.interceptors.response.use(
   (response) => {
-    console.log('Response success:', response.config.url, response.status);
     return response;
   },
   (error) => {

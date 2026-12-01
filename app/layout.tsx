@@ -4,7 +4,6 @@ import "./globals.css"
 import { Poppins } from "next/font/google"
 import type { Metadata } from "next"
 import { AuthProvider } from "@/contexts/AuthContext"
-import { ChatWithEli } from "@/components/ChatWithEli"
 import { ThemeProvider } from "@/components/theme-provider"
 
 const poppins = Poppins({
@@ -15,10 +14,8 @@ const poppins = Poppins({
 
 // Get the base URL dynamically
 const getBaseUrl = () => {
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
-  if (process.env.RAILWAY_STATIC_URL) return `https://${process.env.RAILWAY_STATIC_URL}`
   if (process.env.NEXT_PUBLIC_BASE_URL) return process.env.NEXT_PUBLIC_BASE_URL
-  return 'https://elite-frontend-production.up.railway.app'
+  return 'https://elitecentrocomercial.com.co'
 }
 
 export const metadata: Metadata = {
@@ -74,7 +71,6 @@ export default function RootLayout({
         >
           <AuthProvider>
             {children}
-            <ChatWithEli />
           </AuthProvider>
         </ThemeProvider>
       </body>

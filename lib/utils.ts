@@ -64,10 +64,10 @@ export function validatePhone(phone: string): boolean {
   return phoneRegex.test(phone.replace(/\D/g, ''))
 }
 
-// Función para obtener URLs públicas de Supabase Storage
+// Dirección pública de un archivo de medios (imágenes y videos del sitio), servido desde el bucket R2.
+// Acepta las rutas antiguas con el prefijo del bucket ("elitecc-web//archivo.png").
 export const getPublicUrl = (path: string) => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  // Normalizar doble slash en paths (elitecc-web//file.png -> elitecc-web/file.png)
-  const cleanPath = path.replace(/\/\//g, '/');
-  return `${supabaseUrl}/storage/v1/object/public/${cleanPath}`;
+  const base = (process.env.NEXT_PUBLIC_MEDIA_URL || '/media').replace(/\/$/, '');
+  const clave = path.replace(/^\/+/, '').replace(/^elitecc-web\/+/, '').replace(/\/{2,}/g, '/');
+  return `${base}/${clave}`;
 };
