@@ -26,6 +26,13 @@ const ACCESOS = [
   { href: '#visitanos', texto: 'Cómo llegar', detalle: 'Dirección y mapa', icono: MapPin },
 ];
 
+/** Portada de temporada (Navidad 2026). Para volver a la foto del edificio, cambiar estas rutas. */
+const PORTADA = {
+  src: 'marca/portada-navidad-2000.webp',
+  movil: 'marca/portada-navidad-1000.webp',
+  alt: 'Bienvenidos. Feliz Navidad y próspero año nuevo 2027. Centro Comercial Elite, 13 años.',
+};
+
 export default function HomePage() {
   const [tiendas, setTiendas] = useState<StoreType[]>([]);
   const [eventos, setEventos] = useState<EventType[]>([]);
@@ -56,35 +63,39 @@ export default function HomePage() {
       <RadioPlayer />
 
       <main id="contenido">
-        {/* Portada: la foto real del edificio a todo color, con un degradado neutro solo donde va el texto.
-            Sin foto, queda un fondo oscuro neutro y el texto sigue legible. */}
-        <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-neutral-900 text-white sm:min-h-[70vh] lg:min-h-[72vh]">
+        {/* Portada de temporada: el banner del diseñador trae el texto en la imagen, así que se muestra completo
+            (sin recortes ni texto encima). El nombre y los botones van en la franja de abajo. */}
+        <section className="bg-white">
           <ImagenOpcional
-            src={getPublicUrl('elitecc-web//hero%20HD.jpg')}
-            alt="Edificio del Centro Comercial Elite visto desde el aire, en el centro de Cali"
+            src={getPublicUrl(PORTADA.src)}
+            srcSet={`${getPublicUrl(PORTADA.src)} 2000w, ${getPublicUrl(PORTADA.movil)} 1000w`}
+            sizes="100vw"
+            width={2000}
+            height={522}
+            alt={PORTADA.alt}
             eager
-            className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_40%]"
+            className="block aspect-[2000/522] h-auto w-full bg-[#c4000d] object-cover"
+            fallback={<div aria-hidden="true" className="aspect-[2000/522] w-full bg-[#c4000d]" />}
           />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/50 via-transparent to-transparent lg:block" />
-
-          <div className="container-modern w-full pb-10 pt-24 sm:pb-14 lg:pb-20">
-            <p className="mb-3 flex items-center gap-2 text-sm font-medium text-white/85">
-              <MapPin size={16} aria-hidden="true" />
-              Calle 14 con Carrera 7, Cali
-            </p>
-            <h1 className="t-display max-w-[14ch] text-balance [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">Centro Comercial Elite</h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
-              Lo mejor para comprar, comer y pasar el día, en el corazón de Cali.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="container-modern flex flex-col gap-5 py-7 sm:py-9 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-500">
+                <MapPin size={16} aria-hidden="true" />
+                Calle 14 con Carrera 7, Cali
+              </p>
+              <h1 className="t-display max-w-[16ch] text-balance text-neutral-900">Centro Comercial Elite</h1>
+              <p className="mt-3 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
+                Lo mejor para comprar, comer y pasar el día, en el corazón de Cali.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link href="/tiendas" className="btn btn-lg btn-primary">
                 Ver tiendas
                 <ArrowRight size={20} aria-hidden="true" />
               </Link>
               <Link
                 href="#visitanos"
-                className="inline-flex min-h-[44px] items-center gap-2 font-medium text-white underline-offset-4 hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-2 font-medium text-neutral-900 underline-offset-4 hover:underline"
               >
                 Cómo llegar
               </Link>

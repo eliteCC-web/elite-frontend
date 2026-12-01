@@ -11,6 +11,10 @@ interface ImagenOpcionalProps {
   fallback?: ReactNode
   /** Carga inmediata (logo y elementos visibles al abrir la página). */
   eager?: boolean
+  srcSet?: string
+  sizes?: string
+  width?: number
+  height?: number
 }
 
 /**
@@ -18,7 +22,7 @@ interface ImagenOpcionalProps {
  * aparece con un fundido cuando carga y desaparece si el archivo no existe.
  * Pensada para imágenes de marca que pueden aún no estar subidas.
  */
-export default function ImagenOpcional({ src, alt = '', className, fallback = null, eager = false }: ImagenOpcionalProps) {
+export default function ImagenOpcional({ src, alt = '', className, fallback = null, eager = false, srcSet, sizes, width, height }: ImagenOpcionalProps) {
   const [estado, setEstado] = useState<'cargando' | 'ok' | 'error'>(src ? 'cargando' : 'error')
   const ref = useRef<HTMLImageElement>(null)
 
@@ -38,6 +42,10 @@ export default function ImagenOpcional({ src, alt = '', className, fallback = nu
     <img
       ref={ref}
       src={src}
+      srcSet={srcSet}
+      sizes={sizes}
+      width={width}
+      height={height}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
