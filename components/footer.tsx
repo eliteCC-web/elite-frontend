@@ -82,7 +82,15 @@ export default function Footer() {
       <div className="border-t border-neutral-200">
         {/* id usado por RadioPlayer: la radio flotante sube para no tapar esta franja. */}
         <div id="pie-legal" className="container-modern flex flex-col items-start justify-between gap-2 py-5 text-sm text-neutral-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Centro Comercial Elite. Todos los derechos reservados.</p>
+          <div className="space-y-1">
+            <p>© {new Date().getFullYear()} Centro Comercial Elite. Todos los derechos reservados.</p>
+            <p className="text-xs text-neutral-400">
+              Desarrollado por <span className="font-medium text-neutral-500">Horizonte Labs S.A.S.</span> ·{' '}
+              <a href="https://wa.me/573173503132" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[32px] items-center hover:text-neutral-900">
+                +57 317 350 3132
+              </a>
+            </p>
+          </div>
           <div className="flex gap-5">
             <Link href="/privacidad" className="flex min-h-[44px] items-center hover:text-neutral-900">Privacidad</Link>
             <Link href="/terminos" className="flex min-h-[44px] items-center hover:text-neutral-900">Términos</Link>
