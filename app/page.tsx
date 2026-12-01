@@ -8,7 +8,7 @@ import Footer from '@/components/footer';
 import { getPublicUrl } from '@/lib/utils';
 import StoreService, { type Store as StoreType } from '@/services/store.service';
 import EventService, { type Event as EventType } from '@/services/event.service';
-import StoreCard from '@/components/StoreCard';
+import { CarruselTiendas, barajar } from '@/components/CarruselTiendas';
 import EventCard from '@/components/EventCard';
 import ImagenOpcional from '@/components/ui/ImagenOpcional';
 import { FeaturesCarousel } from '@/components/FeaturesCarousel';
@@ -34,9 +34,9 @@ export default function HomePage() {
   useEffect(() => {
     let activo = true;
     (async () => {
-      const [t, e] = await Promise.allSettled([StoreService.getStores(1, 3), EventService.getAllEvents(1, 12)]);
+      const [t, e] = await Promise.allSettled([StoreService.getStores(1, 50), EventService.getAllEvents(1, 12)]);
       if (!activo) return;
-      if (t.status === 'fulfilled') setTiendas(t.value.data);
+      if (t.status === 'fulfilled') setTiendas(barajar(t.value.data));
       if (e.status === 'fulfilled') {
         const ahora = new Date();
         const proximos = e.value.data
@@ -149,11 +149,7 @@ export default function HomePage() {
                   Ver todas <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
-              <div className="grid-cards">
-                {tiendas.map((s) => (
-                  <StoreCard key={s.id} store={s} />
-                ))}
-              </div>
+              <CarruselTiendas tiendas={tiendas} />
             </div>
           </section>
         )}
