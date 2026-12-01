@@ -83,7 +83,7 @@ export function CarruselTiendas({ tiendas }: { tiendas: Store[] }) {
       </div>
 
       {!soloUnaVista && (
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex justify-start gap-2">
           <button
             type="button"
             onClick={() => mover(-1)}
