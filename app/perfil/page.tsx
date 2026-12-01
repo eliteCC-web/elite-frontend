@@ -14,6 +14,7 @@ import EditProfileModal from '@/components/profile/EditProfileModal';
 import EditStoreModal from '@/components/profile/EditStoreModal';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
+import { TURNOS_ACTIVOS } from '@/lib/funciones';
 
 export default function ProfilePage() {
   const { user, isAuthenticated, hasRole } = useAuth();
@@ -35,7 +36,7 @@ export default function ProfilePage() {
       fetchProfile();
       
       // Solo cargar horarios si es colaborador
-      if (hasRole('COLABORADOR')) {
+      if (TURNOS_ACTIVOS && hasRole('COLABORADOR')) {
         fetchSchedule();
       }
     }
@@ -250,7 +251,7 @@ export default function ProfilePage() {
             <div className="lg:col-span-2">
               
               {/* COLABORADOR - Horarios */}
-              {hasRole('COLABORADOR') && (
+              {TURNOS_ACTIVOS && hasRole('COLABORADOR') && (
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                   <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
                     <Calendar size={20} />
@@ -296,7 +297,7 @@ export default function ProfilePage() {
                     </div>
                   </div>*/}
                   
-                  {hasRole('COLABORADOR') && (
+                  {TURNOS_ACTIVOS && hasRole('COLABORADOR') && (
                     <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                       <Clock size={16} className="text-green-500" />
                       <div>

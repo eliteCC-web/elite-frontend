@@ -12,6 +12,13 @@ const nextConfig = {
   // Configuración para Railway
   poweredByHeader: false,
   // Configuración para manejar SSL en Railway
+  // Turnos no se usa en la web pública (ver lib/funciones.ts)
+  async redirects() {
+    return [
+      { source: '/admin/schedules/:ruta*', destination: '/admin/dashboard', permanent: false },
+      { source: '/mi-horario/:ruta*', destination: '/perfil', permanent: false },
+    ];
+  },
   async headers() {
     // Solo aplicar headers de seguridad en producción
     if (process.env.NODE_ENV === 'production') {

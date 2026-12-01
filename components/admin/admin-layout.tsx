@@ -14,6 +14,7 @@ import RoleGuard from '@/components/RoleGuard';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Isotipo from '@/components/ui/Isotipo';
 import { cn } from '@/lib/utils';
+import { TURNOS_ACTIVOS } from '@/lib/funciones';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -42,13 +43,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       active: pathname.startsWith('/admin/events'),
       roles: ['ADMIN', 'COLABORADOR']
     },
-    { 
+    ...(TURNOS_ACTIVOS ? [{ 
       name: 'Turnos', 
       href: '/admin/schedules', 
       icon: <Clock size={20} />,
       active: pathname.startsWith('/admin/schedules'),
       roles: ['ADMIN']
-    },
+    }] : []),
     { 
       name: 'Usuarios', 
       href: '/admin/users', 
@@ -181,7 +182,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </Link>
                   </RoleGuard>
                   */}
-                  <RoleGuard roles={['COLABORADOR']}>
+                  {TURNOS_ACTIVOS && <RoleGuard roles={['COLABORADOR']}>
                     <Link
                       href="/mi-horario"
                       className="nav-link"
@@ -189,7 +190,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       <Clock size={16} />
                       Mi horario
                     </Link>
-                  </RoleGuard>
+                  </RoleGuard>}
                 </div>
               </div>
             </div>

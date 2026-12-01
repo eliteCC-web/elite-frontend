@@ -9,6 +9,7 @@ import StoreService from '@/services/store.service';
 import UserService from '@/services/user.service';
 import EventService from '@/services/event.service';
 import { ScheduleService } from '@/services/schedule.service';
+import { TURNOS_ACTIVOS } from '@/lib/funciones';
 
 interface DashboardStats {
   stores: { total: number; change: string };
@@ -76,7 +77,7 @@ export default function DashboardPage() {
       
       // Obtener datos de horarios (colaboradores)
       console.log('⏰ Obteniendo datos de colaboradores...');
-      const colaboradores = await ScheduleService.getColaboradores();
+      const colaboradores = TURNOS_ACTIVOS ? await ScheduleService.getColaboradores() : [];
       console.log('✅ Datos de colaboradores obtenidos:', colaboradores);
       const schedulesTotal = colaboradores.length;
       
@@ -169,7 +170,7 @@ export default function DashboardPage() {
       change: stats.schedules.change,
       changeType: stats.schedules.change.startsWith('+') ? 'positive' : 'negative'
     },
-  ];
+  ].filter((s) => TURNOS_ACTIVOS || s.id !== 4);
 
   return (
     <div>
@@ -194,7 +195,7 @@ export default function DashboardPage() {
       )}
 
       {!loading && !error && (
-        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {statsData.map((stat) => (
             <Link key={stat.id} href={stat.link} className="card block p-5">
               <div className={`mb-4 inline-flex rounded-lg p-2.5 ${stat.iconBg} ${stat.iconColor}`}>{stat.icon}</div>
@@ -207,13 +208,13 @@ export default function DashboardPage() {
 
       <section aria-labelledby="acciones">
         <h2 id="acciones" className="t-h3 mb-3">Acciones rápidas</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { href: '/admin/stores/new', texto: 'Crear local', icono: Store },
             { href: '/admin/events/new', texto: 'Crear evento', icono: CalendarDays },
             { href: '/admin/schedules', texto: 'Gestionar turnos', icono: Clock },
             { href: '/admin/users/new', texto: 'Crear usuario', icono: Users },
-          ].map(({ href, texto, icono: Icono }) => (
+          ].filter((a) => TURNOS_ACTIVOS || a.href !== '/admin/schedules').map(({ href, texto, icono: Icono }) => (
             <Link key={href} href={href} className="btn-outline justify-start gap-3">
               <Icono size={20} aria-hidden="true" />
               {texto}
