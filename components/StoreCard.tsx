@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Clock, Phone, Store as StoreIcon, ConciergeBell, ArrowUpRight } from "lucide-react"
 import type { Store } from "@/services/store.service"
 import ImagenOpcional from "@/components/ui/ImagenOpcional"
+import { numeroLocal } from "@/lib/utils"
 
 interface StoreCardProps {
   store: Store
@@ -41,9 +42,11 @@ export default function StoreCard({ store, isFeatured = false }: StoreCardProps)
           alt=""
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
-        <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold text-neutral-800 shadow-soft">
-          Local {store.storeNumber}
-        </span>
+        {numeroLocal(store.storeNumber) && (
+          <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold text-neutral-800 shadow-soft">
+            Local {numeroLocal(store.storeNumber)}
+          </span>
+        )}
         {isFeatured && (
           <span className="absolute right-3 top-3 rounded-md bg-primary-500 px-2 py-1 text-xs font-semibold text-white">
             Destacada

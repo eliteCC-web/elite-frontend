@@ -8,7 +8,7 @@ import type { Store } from "@/services/store.service"
 import ImagenOpcional from "@/components/ui/ImagenOpcional"
 import EmptyState from "@/components/ui/EmptyState"
 import { EstadoError } from "@/components/ui/estados"
-import { cn } from "@/lib/utils"
+import { cn, numeroLocal } from "@/lib/utils"
 
 const ORDEN = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 const NOMBRES: Record<string, string> = {
@@ -171,7 +171,7 @@ export default function DetalleLocal({ id, tipo }: { id: string; tipo: "tiendas"
 
         {/* Información */}
         <div className="lg:col-span-2">
-          <p className="t-eyebrow mb-2">Local {store.storeNumber}</p>
+          {numeroLocal(store.storeNumber) && <p className="t-eyebrow mb-2">Local {numeroLocal(store.storeNumber)}</p>}
           <h1 className="t-h1">{store.name}</h1>
           {store.description && <p className="t-lead mt-3">{store.description}</p>}
 
@@ -184,7 +184,7 @@ export default function DetalleLocal({ id, tipo }: { id: string; tipo: "tiendas"
             )}
             <div className="flex gap-3">
               <MapPin size={20} className="mt-0.5 text-neutral-400" aria-hidden="true" />
-              <div><dt className="font-medium text-neutral-900">Ubicación</dt><dd className="text-neutral-600">Local {store.storeNumber}, Centro Comercial Elite</dd></div>
+              <div><dt className="font-medium text-neutral-900">Ubicación</dt><dd className="text-neutral-600">{numeroLocal(store.storeNumber) ? `Local ${numeroLocal(store.storeNumber)}, ` : ""}Centro Comercial Elite</dd></div>
             </div>
             {store.phone && (
               <div className="flex gap-3">

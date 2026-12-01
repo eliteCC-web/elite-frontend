@@ -71,3 +71,7 @@ export const getPublicUrl = (path: string) => {
   const clave = path.replace(/^\/+/, '').replace(/^elitecc-web\/+/, '').replace(/\/{2,}/g, '/');
   return `${base}/${clave}`;
 };
+
+/** Número de local para mostrar, o null si aún no se conoce (se guardan como "SN-…"). */
+export const numeroLocal = (storeNumber?: string | null) =>
+  storeNumber && !/^SN-/i.test(storeNumber) ? storeNumber : null;
