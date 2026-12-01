@@ -8,6 +8,7 @@ export default function Isotipo({ size = 32, className }: { size?: number; class
   return (
     <span className={cn('inline-flex shrink-0 items-center justify-center', className)} style={{ height: size }}>
       <ImagenOpcional
+        eager
         src={getPublicUrl('elitecc-web//isotipo.png')}
         alt="Elite"
         className="h-full w-auto max-w-none object-contain"

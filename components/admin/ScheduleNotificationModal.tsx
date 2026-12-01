@@ -201,10 +201,10 @@ export default function ScheduleNotificationModal({
                     </div>
                     <div className="col-span-2">
                       <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${ScheduleService.getShiftTypeColor(schedule.shiftType)}`}>
-                        {schedule.shiftType === 'MORNING' && '🌅 Mañana'}
-                        {schedule.shiftType === 'AFTERNOON' && '🌆 Tarde'}
-                        {schedule.shiftType === 'NIGHT' && '🌙 Noche'}
-                        {schedule.shiftType === 'FULL_DAY' && '☀️ Completo'}
+                        {schedule.shiftType === 'MORNING' && 'Mañana'}
+                        {schedule.shiftType === 'AFTERNOON' && 'Tarde'}
+                        {schedule.shiftType === 'NIGHT' && 'Noche'}
+                        {schedule.shiftType === 'FULL_DAY' && 'Completo'}
                       </span>
                     </div>
                     <div className="col-span-2 text-xs text-gray-500 truncate">

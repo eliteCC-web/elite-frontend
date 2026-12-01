@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, Plus, RefreshCw, ChevronLeft, ChevronRight, Bell, Users, Trash2, UsersRound } from 'lucide-react';
+import IconoTurno from '@/components/ui/IconoTurno';
+import { Calendar, Clock, Plus, RefreshCw, ChevronLeft, ChevronRight, Bell, Users, Trash2, UsersRound, CalendarOff } from 'lucide-react';
 import { ScheduleService, Schedule } from '../../../services/schedule.service';
 import { User as UserType } from '../../../services/user.service';
 import AssignShiftModal from '../../../components/admin/AssignShiftModal';
@@ -136,21 +137,6 @@ export default function SchedulesPage() {
         return 'bg-green-100 text-green-800 border-green-200';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
-  };
-
-  const getShiftTypeIcon = (shiftType: string) => {
-    switch (shiftType) {
-      case 'MORNING':
-        return '🌅';
-      case 'AFTERNOON':
-        return '🌆';
-      case 'NIGHT':
-        return '🌙';
-      case 'FULL_DAY':
-        return '☀️';
-      default:
-        return '⏰';
     }
   };
 
@@ -365,7 +351,7 @@ export default function SchedulesPage() {
                               <span className="font-medium">
                                 {schedule.user?.firstName} {schedule.user?.lastName}
                               </span>
-                              <span>{getShiftTypeIcon(schedule.shiftType)}</span>
+                              <span><IconoTurno tipo={schedule.shiftType} /></span>
                             </div>
                             <div className="text-xs opacity-75">
                               {ScheduleService.formatTime(schedule.startTime)} - {ScheduleService.formatTime(schedule.endTime)}
@@ -382,7 +368,7 @@ export default function SchedulesPage() {
                           <div className={`text-gray-400 ${isWeekend ? 'text-gray-300' : ''}`}>
                             {isWeekend ? (
                               <div className="space-y-1">
-                                <div className="text-lg">🏖️</div>
+                                <CalendarOff size={20} aria-hidden="true" />
                                 <div className="text-xs">Descanso</div>
                               </div>
                             ) : (
@@ -417,19 +403,19 @@ export default function SchedulesPage() {
                 <span className="font-medium text-gray-700">Leyenda:</span>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-1">
-                    <span>🌅</span>
+                    <IconoTurno tipo="MORNING" size={16} />
                     <span className="text-gray-600">Mañana</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span>🌆</span>
+                    <IconoTurno tipo="AFTERNOON" size={16} />
                     <span className="text-gray-600">Tarde</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span>🌙</span>
+                    <IconoTurno tipo="NIGHT" size={16} />
                     <span className="text-gray-600">Noche</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span>☀️</span>
+                    <IconoTurno tipo="FULL_DAY" size={16} />
                     <span className="text-gray-600">Día completo</span>
                   </div>
                 </div>

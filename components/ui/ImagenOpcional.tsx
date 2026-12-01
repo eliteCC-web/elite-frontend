@@ -9,6 +9,8 @@ interface ImagenOpcionalProps {
   className?: string
   /** Qué mostrar si la imagen no existe o falla. Por defecto, nada (el fondo del contenedor queda visible). */
   fallback?: ReactNode
+  /** Carga inmediata (logo y elementos visibles al abrir la página). */
+  eager?: boolean
 }
 
 /**
@@ -16,7 +18,7 @@ interface ImagenOpcionalProps {
  * aparece con un fundido cuando carga y desaparece si el archivo no existe.
  * Pensada para imágenes de marca que pueden aún no estar subidas.
  */
-export default function ImagenOpcional({ src, alt = '', className, fallback = null }: ImagenOpcionalProps) {
+export default function ImagenOpcional({ src, alt = '', className, fallback = null, eager = false }: ImagenOpcionalProps) {
   const [estado, setEstado] = useState<'cargando' | 'ok' | 'error'>(src ? 'cargando' : 'error')
   const ref = useRef<HTMLImageElement>(null)
 
@@ -37,7 +39,7 @@ export default function ImagenOpcional({ src, alt = '', className, fallback = nu
       ref={ref}
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       onLoad={() => setEstado('ok')}
       onError={() => setEstado('error')}

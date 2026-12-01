@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import IconoTurno from '@/components/ui/IconoTurno';
 import { Calendar, Clock, User, CalendarDays, TrendingUp, AlertCircle } from 'lucide-react';
 import { ScheduleService } from '../../services/schedule.service';
 import { useAuth } from '../../hooks/useAuth';
@@ -69,21 +70,6 @@ export default function MiHorarioPage() {
     const today = new Date();
     const date = new Date(dateString);
     return today.toDateString() === date.toDateString();
-  };
-
-  const getShiftTypeIcon = (shiftType: string) => {
-    switch (shiftType) {
-      case 'MORNING':
-        return '🌅';
-      case 'AFTERNOON':
-        return '🌆';
-      case 'NIGHT':
-        return '🌙';
-      case 'FULL_DAY':
-        return '☀️';
-      default:
-        return '⏰';
-    }
   };
 
   const getShiftTypeLabel = (shiftType: string): string => {
@@ -269,7 +255,7 @@ export default function MiHorarioPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
                     <div className={`p-2 rounded-lg ${ScheduleService.getShiftTypeColor(schedule.shiftType)}`}>
-                      <span className="text-lg">{getShiftTypeIcon(schedule.shiftType)}</span>
+                      <span className="text-lg"><IconoTurno tipo={schedule.shiftType} /></span>
                     </div>
                     <div>
                       <div className="font-medium text-gray-900">
@@ -320,7 +306,7 @@ export default function MiHorarioPage() {
             <div className="space-y-3">
               <div className="flex items-center space-x-3">
                 <div className="h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center">
-                  <span className="text-sm">🌅</span>
+                  <IconoTurno tipo="MORNING" size={16} />
                 </div>
                 <div>
                   <div className="font-medium text-gray-900">Turno Mañana</div>
@@ -329,7 +315,7 @@ export default function MiHorarioPage() {
               </div>
               <div className="flex items-center space-x-3">
                 <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
-                  <span className="text-sm">🌆</span>
+                  <IconoTurno tipo="AFTERNOON" size={16} />
                 </div>
                 <div>
                   <div className="font-medium text-gray-900">Turno Tarde</div>
@@ -340,7 +326,7 @@ export default function MiHorarioPage() {
             <div className="space-y-3">
               <div className="flex items-center space-x-3">
                 <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
-                  <span className="text-sm">🌙</span>
+                  <IconoTurno tipo="NIGHT" size={16} />
                 </div>
                 <div>
                   <div className="font-medium text-gray-900">Turno Noche</div>
@@ -349,7 +335,7 @@ export default function MiHorarioPage() {
               </div>
               <div className="flex items-center space-x-3">
                 <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
-                  <span className="text-sm">☀️</span>
+                  <IconoTurno tipo="FULL_DAY" size={16} />
                 </div>
                 <div>
                   <div className="font-medium text-gray-900">Día Completo</div>

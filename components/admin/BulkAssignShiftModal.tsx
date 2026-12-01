@@ -263,10 +263,10 @@ export default function BulkAssignShiftModal({ isOpen, onClose, onSuccess }: Bul
                   onChange={(e) => setShiftType(e.target.value as any)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 >
-                  <option value="MORNING">🌅 Mañana</option>
-                  <option value="AFTERNOON">🌆 Tarde</option>
-                  <option value="NIGHT">🌙 Noche</option>
-                  <option value="FULL_DAY">☀️ Día completo</option>
+                  <option value="MORNING">Mañana</option>
+                  <option value="AFTERNOON">Tarde</option>
+                  <option value="NIGHT">Noche</option>
+                  <option value="FULL_DAY">Día completo</option>
                 </select>
               </div>
             </div>
@@ -352,7 +352,7 @@ export default function BulkAssignShiftModal({ isOpen, onClose, onSuccess }: Bul
           {/* Resumen */}
           {selectedUserIds.length > 0 && totalDays > 0 && (
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4">
-              <h4 className="font-semibold text-green-900 mb-3">📊 Resumen de Asignación</h4>
+              <h4 className="font-semibold text-green-900 mb-3">Resumen de Asignación</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <div className="bg-white rounded-lg p-3">
                   <p className="text-gray-600 font-medium">Total de días</p>
@@ -371,7 +371,7 @@ export default function BulkAssignShiftModal({ isOpen, onClose, onSuccess }: Bul
               </div>
               {remainder > 0 && (
                 <p className="text-xs text-green-700 mt-3">
-                  ℹ️ {remainder} colaborador{remainder > 1 ? 'es' : ''} recibirá{remainder === 1 ? '' : 'n'} un turno adicional para cubrir todos los días.
+                  {remainder} colaborador{remainder > 1 ? 'es' : ''} recibirá{remainder === 1 ? '' : 'n'} un turno adicional para cubrir todos los días.
                 </p>
               )}
             </div>

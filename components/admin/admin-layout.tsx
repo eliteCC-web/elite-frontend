@@ -4,7 +4,6 @@
 
 import React, { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { 
   LayoutDashboard, Store, Calendar, Users, Bell, Settings, LogOut, 
@@ -13,7 +12,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import RoleGuard from '@/components/RoleGuard';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import assets from '@/public/assets';
+import Isotipo from '@/components/ui/Isotipo';
 import { cn } from '@/lib/utils';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -58,7 +57,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       roles: ['ADMIN']
     },
     { 
-      name: 'Registros Pendientes', 
+      name: 'Registros pendientes', 
       href: '/admin/pending-registrations', 
       icon: <Bell size={20} />,
       active: pathname.startsWith('/admin/pending-registrations'),
@@ -97,10 +96,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           )}
         >
           {/* Mobile close button */}
-          <div className="mobile-only absolute right-4 top-4">
+          <div className="mobile-only absolute right-2 top-2">
             <button 
               onClick={() => setSidebarOpen(false)}
-              className="p-2 hover:bg-neutral-100 rounded-lg transition-colors"
+              aria-label="Cerrar menú"
+              className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-neutral-100"
             >
               <X size={20} className="text-neutral-500" />
             </button>
@@ -109,20 +109,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {/* Logo */}
           <div className="flex items-center justify-center h-16 border-b border-neutral-200">
             <Link href="/admin/dashboard" className="flex items-center gap-3">
-              <Image
-                src={assets.logo_png}
-                alt="Centro Comercial Elite"
-                width={36}
-                height={36}
-              />
-              <span className="font-semibold text-neutral-900">Elite Admin</span>
+              <Isotipo size={32} />
+              <span className="font-semibold text-neutral-900">Administración</span>
             </Link>
           </div>
 
           {/* User Info */}
           <div className="p-4 border-b border-neutral-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-semibold shadow-lg">
+              <div className="w-10 h-10 rounded-2xl bg-secondary-500 flex items-center justify-center text-white font-semibold">
                 {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
               </div>
               <div className="flex-1 min-w-0">
@@ -192,7 +187,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       className="nav-link"
                     >
                       <Clock size={16} />
-                      Mi Horario
+                      Mi horario
                     </Link>
                   </RoleGuard>
                 </div>
@@ -224,7 +219,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Overlay para móvil */}
         {sidebarOpen && (
           <div 
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 md:hidden"
+            className="fixed inset-0 bg-neutral-900/40 z-30 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -232,33 +227,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Contenido principal */}
         <div className="content-layout">
           {/* Header móvil */}
-          <div className="mobile-only bg-white border-b border-neutral-200 px-4 py-3">
+          <div className="mobile-only sticky top-0 z-20 border-b border-neutral-200 bg-white px-4 py-2">
             <div className="flex items-center justify-between">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 hover:bg-neutral-100 rounded-lg transition-colors"
+                aria-label="Abrir menú"
+                className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-neutral-100"
               >
                 <Menu size={20} className="text-neutral-500" />
               </button>
               <Link href="/admin/dashboard" className="flex items-center gap-2">
-                <Image
-                  src={assets.logo_png}
-                  alt="Centro Comercial Elite"
-                  width={32}
-                  height={32}
-                />
-                <span className="font-semibold text-neutral-800">Elite</span>
+                <Isotipo size={30} />
               </Link>
               <div className="flex items-center gap-2">
-                <button className="p-2 hover:bg-neutral-100 rounded-lg transition-colors">
-                  <Bell size={20} className="text-neutral-500" />
-                </button>
                 <div className="relative">
                   <button
                     onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="flex items-center gap-2 p-2 hover:bg-neutral-100 rounded-lg transition-colors"
+                    className="flex min-h-[44px] items-center gap-2 rounded-lg px-2 hover:bg-neutral-100"
                   >
-                    <div className="w-8 h-8 rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-semibold text-sm">
+                    <div className="w-8 h-8 rounded-full bg-secondary-500 flex items-center justify-center text-white font-semibold text-sm">
                       {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                     </div>
                     <ChevronDown size={16} className="text-neutral-500" />
@@ -273,13 +260,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         <p className="text-sm text-neutral-500">{user?.email}</p>
                       </div>
                       <div className="py-2">
-                        <Link
-                          href="/admin/settings"
-                          className="dropdown-item"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          <Settings size={16} />
-                          Configuración
+                        <Link href="/" className="dropdown-item" onClick={() => setDropdownOpen(false)}>
+                          <Home size={20} />
+                          Ir al sitio
                         </Link>
                         <button
                           onClick={() => {
@@ -300,7 +283,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* Contenido de la página */}
-          <main className="flex-1 p-6">
+          <main className="flex-1 p-4 sm:p-6">
             {children}
           </main>
         </div>

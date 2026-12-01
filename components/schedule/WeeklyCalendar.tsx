@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import IconoTurno from '@/components/ui/IconoTurno';
 import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Schedule, ScheduleService } from '../../services/schedule.service';
 
@@ -26,21 +27,6 @@ export default function WeeklyCalendar({
     targetDate.setDate(weekStart.getDate() + dayIndex);
     const dateString = ScheduleService.formatDate(targetDate);
     return schedules.find(s => s.date === dateString);
-  };
-
-  const getShiftTypeIcon = (shiftType: string) => {
-    switch (shiftType) {
-      case 'MORNING':
-        return '🌅';
-      case 'AFTERNOON':
-        return '🌆';
-      case 'NIGHT':
-        return '🌙';
-      case 'FULL_DAY':
-        return '☀️';
-      default:
-        return '⏰';
-    }
   };
 
   const getShiftTypeLabel = (shiftType: string): string => {
@@ -153,7 +139,7 @@ export default function WeeklyCalendar({
                 {schedule ? (
                   <div className="space-y-2">
                     <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium w-full justify-center ${ScheduleService.getShiftTypeColor(schedule.shiftType)}`}>
-                      <span className="mr-1">{getShiftTypeIcon(schedule.shiftType)}</span>
+                      <span className="mr-1"><IconoTurno tipo={schedule.shiftType} /></span>
                       {ScheduleService.formatTime(schedule.startTime)} - {ScheduleService.formatTime(schedule.endTime)}
                     </div>
                     <div className="text-xs text-gray-600 text-center">
@@ -195,19 +181,19 @@ export default function WeeklyCalendar({
             <span className="font-medium text-gray-700">Leyenda:</span>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1">
-                <span>🌅</span>
+                <IconoTurno tipo="MORNING" size={16} />
                 <span className="text-gray-600">Mañana</span>
               </div>
               <div className="flex items-center gap-1">
-                <span>🌆</span>
+                <IconoTurno tipo="AFTERNOON" size={16} />
                 <span className="text-gray-600">Tarde</span>
               </div>
               <div className="flex items-center gap-1">
-                <span>🌙</span>
+                <IconoTurno tipo="NIGHT" size={16} />
                 <span className="text-gray-600">Noche</span>
               </div>
               <div className="flex items-center gap-1">
-                <span>☀️</span>
+                <IconoTurno tipo="FULL_DAY" size={16} />
                 <span className="text-gray-600">Día completo</span>
               </div>
             </div>
