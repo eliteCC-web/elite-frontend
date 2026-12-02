@@ -33,9 +33,12 @@ export default function EventCard({ event, isFeatured = false }: EventCardProps)
           alt=""
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
-        <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold text-neutral-800 shadow-soft">
-          {precio === 0 ? "Entrada gratis" : new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(precio)}
-        </span>
+        {/* El precio solo importa si el evento no ha terminado */}
+        {new Date(event.endDate) >= new Date() && (
+          <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold text-neutral-800 shadow-soft">
+            {precio === 0 ? "Entrada gratis" : new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(precio)}
+          </span>
+        )}
         {isFeatured && (
           <span className="absolute right-3 top-3 rounded-md bg-primary-500 px-2 py-1 text-xs font-semibold text-white">
             Destacado

@@ -72,7 +72,7 @@ export default function EventosPage() {
       </EncabezadoPagina>
 
       <div className="section">
-        <div className="container-modern space-y-12">
+        <div className="container-modern space-y-8">
           {loading ? (
             <EsqueletoTarjetas cantidad={3} />
           ) : error ? (
@@ -106,16 +106,22 @@ export default function EventosPage() {
                     ))}
                   </div>
                 </section>
-              ) : (
+              ) : pasados.length === 0 ? (
                 <EmptyState
                   icon={CalendarDays}
                   title="No hay eventos próximos"
-                  description="Por ahora no hay nada programado. Abajo puedes ver los eventos anteriores."
+                  description="Por ahora no hay nada programado."
                 />
+              ) : (
+                /* Sin próximos: un aviso corto y el historial enseguida, para que la página no parezca vacía */
+                <p className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
+                  <CalendarDays size={20} className="shrink-0 text-neutral-400" aria-hidden="true" />
+                  Pronto anunciaremos nuevos eventos. Mientras tanto, mira lo que hemos vivido en Elite.
+                </p>
               )}
               {pasados.length > 0 && (
                 <section aria-labelledby="pasados">
-                  <h2 id="pasados" className="t-h2 mb-5">Eventos anteriores</h2>
+                  <h2 id="pasados" className="t-h2 mb-5">{proximos.length > 0 ? "Eventos anteriores" : "Lo que hemos vivido"}</h2>
                   <div className="grid-cards">
                     {pasados.map((e) => (
                       <EventCard key={e.id} event={e} />
