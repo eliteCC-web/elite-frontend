@@ -182,7 +182,7 @@ export default function EventDetailPage() {
 
       <section className="section">
         <div className="container-modern grid gap-8 lg:grid-cols-3 lg:gap-10">
-          <div className="space-y-8 lg:col-span-2">
+          <div className="min-w-0 space-y-8 lg:col-span-2">
             {/* Imagen o, si aún no hay, bloque con la fecha */}
             <div>
               <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl bg-secondary-500">
@@ -192,7 +192,8 @@ export default function EventDetailPage() {
                     {d.toLocaleDateString("es-CO", { month: "long", year: "numeric" })}
                   </p>
                 </div>
-                <ImagenOpcional src={imagenes[selectedImageIndex]} alt={event.name} className="absolute inset-0 h-full w-full object-cover" />
+                {/* Contain sobre fondo oscuro: las fotos verticales y los afiches se ven completos, sin recortar texto */}
+                <ImagenOpcional src={imagenes[selectedImageIndex]} alt={event.name} className="absolute inset-0 h-full w-full bg-neutral-900 object-contain" />
               </div>
               {imagenes.length > 1 && (
                 <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -230,7 +231,7 @@ export default function EventDetailPage() {
                   { i: CalendarDays, t: "Fecha", v: fechaLarga(event.startDate) },
                   { i: Clock, t: "Horario", v: `${hora(event.startDate)} – ${hora(event.endDate)}` },
                   { i: MapPin, t: "Lugar", v: event.location },
-                  { i: Users, t: "Cupos", v: isUnlimited() ? "Sin límite de cupos" : `${event.registeredCount} de ${event.capacity} inscritos` },
+                  ...(isUpcoming() ? [{ i: Users, t: "Cupos", v: isUnlimited() ? "Sin límite de cupos" : `${event.registeredCount} de ${event.capacity} inscritos` }] : []),
                 ].map(({ i: Icono, t, v }) => (
                   <div key={t} className="flex gap-3 rounded-xl border border-neutral-200 p-4">
                     <Icono size={20} className="mt-0.5 text-neutral-400" aria-hidden="true" />
@@ -242,7 +243,7 @@ export default function EventDetailPage() {
                 ))}
               </dl>
 
-              {!isUnlimited() && (
+              {isUpcoming() && !isUnlimited() && (
                 <div className="mt-5">
                   <div className="mb-1.5 flex justify-between text-sm text-neutral-600">
                     <span>Ocupación</span>
@@ -259,7 +260,9 @@ export default function EventDetailPage() {
           <aside className="lg:col-span-1">
             <div className="space-y-4 lg:sticky lg:top-24">
               <div className="card p-5 hover:shadow-soft">
-                <h2 className="t-h3 mb-4">Inscripción</h2>
+                {isUpcoming() ? (
+                  <>
+                    <h2 className="t-h3 mb-4">Inscripción</h2>
                 <dl className="mb-5 space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-neutral-600">Precio</dt>
@@ -284,7 +287,11 @@ export default function EventDetailPage() {
                 {!isAuthenticated && canRegister() && (
                   <p className="mt-2 text-center text-xs text-neutral-500">Necesitas iniciar sesión para inscribirte.</p>
                 )}
-                <button onClick={compartir} className="btn-outline btn-block mt-3">
+                  </>
+                ) : (
+                  <p className="mb-4 text-sm text-neutral-600">Este evento ya pasó. Mira las fotos y compártelo.</p>
+                )}
+                <button onClick={compartir} className={cn("btn-outline btn-block", isUpcoming() && "mt-3")}>
                   {copiado ? <Check size={20} aria-hidden="true" /> : <Share2 size={20} aria-hidden="true" />}
                   {copiado ? "Enlace copiado" : "Compartir"}
                 </button>
