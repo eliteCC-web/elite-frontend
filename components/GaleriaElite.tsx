@@ -6,7 +6,8 @@ import { getPublicUrl, cn } from '@/lib/utils';
  * Fotos nuevas en WebP, redimensionadas al tamaño de su celda (~700-900 px de ancho). `foco` ajusta el recorte.
  */
 const FOTOS: { src: string; alt: string; clase: string; foco?: string }[] = [
-  { src: 'marca/plazoleta-2.jpg', alt: 'Plazoleta de comidas con la mascota de Elite', clase: 'row-span-2 lg:col-start-1 lg:row-start-1' },
+  // Temporada de Navidad 2026 (pedido de la administración). Antes: 'marca/plazoleta-2.jpg' (sillas verdes de la plazoleta).
+  { src: 'marca/aguinaldo-navideno.webp', alt: 'Aguinaldo Navideño Elite: premios de electrodomésticos y televisores', clase: 'row-span-2 lg:col-start-1 lg:row-start-1', foco: 'object-top' },
   { src: 'marca/familia-taller.webp', alt: 'Niños en un taller de cocina en Elite', clase: 'lg:col-start-2 lg:row-start-2', foco: 'object-[center_45%]' },
   { src: 'marca/familia-moto.webp', alt: 'Visitante en moto durante una actividad de Elite', clase: 'lg:col-start-3 lg:row-start-2', foco: 'object-[center_55%]' },
   { src: 'marca/navidad.jpg', alt: 'Pasillo de tiendas con decoración de Navidad', clase: 'col-span-2 lg:col-start-2 lg:row-start-1' },
