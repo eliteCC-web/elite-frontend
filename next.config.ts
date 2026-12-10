@@ -34,7 +34,7 @@ const nextConfig = {
             },
             {
               key: 'Content-Security-Policy',
-              value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; img-src 'self' data: https: http: https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https: wss: https://maps.googleapis.com; frame-src 'self' https://www.google.com https://maps.googleapis.com https://cloud8.vsgtech.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
+              value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; img-src 'self' data: https: http: https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https: wss: https://maps.googleapis.com; frame-src 'self' https://www.google.com https://maps.googleapis.com https://cloud8.vsgtech.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
             },
             {
               key: 'X-Content-Type-Options',
