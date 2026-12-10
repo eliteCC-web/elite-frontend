@@ -2,7 +2,11 @@ import { HeartHandshake, Store, Users, type LucideIcon } from 'lucide-react';
 import EncabezadoPagina from '@/components/ui/EncabezadoPagina';
 import ImagenOpcional from '@/components/ui/ImagenOpcional';
 
-export const metadata = { title: 'Nosotros | Centro Comercial Elite' };
+export const metadata = {
+  title: 'Nosotros | Centro Comercial Elite Cali',
+  description: 'Conoce el Centro Comercial Elite: un edificio moderno con paneles solares en pleno centro de Cali, Calle 14 con Carrera 7.',
+  alternates: { canonical: '/nosotros' },
+};
 
 const VALORES: { titulo: string; texto: string; icono: LucideIcon }[] = [
   { titulo: 'Atención cercana', texto: 'Un servicio personalizado para cada visitante.', icono: HeartHandshake },

@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import AuthService from '@/services/auth.service';
 
 interface User {
@@ -38,10 +38,19 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/**
+ * Zonas con sesión: mientras se lee la sesión del navegador muestran la ruedita (sus páginas
+ * redirigen si no hay usuario). Las públicas se pintan de una vez, también en el servidor, para
+ * que Google lea el contenido en vez de una pantalla de carga.
+ */
+const ZONAS_PRIVADAS = ['/admin', '/perfil', '/mi-tienda', '/mi-horario'];
+const esPrivada = (ruta: string | null) => !!ruta && ZONAS_PRIVADAS.some((z) => ruta === z || ruta.startsWith(`${z}/`));
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const ruta = usePathname();
 
   useEffect(() => {
     checkAuth();
@@ -120,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshUser
   };
 
-  if (loading) {
+  if (loading && esPrivada(ruta)) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-600"></div>
